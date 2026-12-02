@@ -12,9 +12,10 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
 | M2 | Tokeniser is correct | Week 2 | Done |
 | M3 | End-to-end pipeline on ETFs | Week 2 | Done |
 | M4 | Full universe and headline result | Week 3 | Next |
-| M5 | Talk demo v1 | Week 3 | |
-| M6 | Tokeniser and scaling sweeps | Week 4 | |
-| M7 | Calibration, generation, attention | Week 5 | |
+| M4b | Market inputs (side quest of M4) | With M4 | |
+| M5 | Combining signals and their weights | After M4 | |
+| M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | |
+| M7 | Scaling, calibration, generation, attention | Week 5 | |
 | M8 | Final numbers and write-up | Week 6 | |
 | M9 | Path B (optional) | If time | |
 
@@ -29,8 +30,8 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
 - **Comparable tokenisers.** Bits/token at V = 64 and V = 1024 are different units.
   Compare either Δ against each tokeniser's own baseline, or log-likelihood per
   return (bits/token plus log₂ of bin width).
-- **Demo early.** The talk demo only needs one trained model, so build it in
-  week 3, not week 6.
+- **No separate demo milestone.** The original M5 (talk demo v1) is dropped; the
+  temperature demo is built from the M7 generation work and polished in M8.
 
 ## Milestones
 
@@ -114,24 +115,85 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
   and is clearly above the shuffled control; sign-of-move accuracy is reported
   separately.
 
-### M5 — Talk demo v1
+### M4b — Market inputs (side quest of M4)
 
-- **Goal:** a working version of the temperature demo for the Brasenose talk.
-- **Done when:** a notebook samples paths at a chosen T and plots them next to a
-  real path.
+- **Goal:** a quick first check of whether anything beyond a stock's own past
+  returns helps, using only data already pulled. Runs alongside or straight after
+  M4 and does not hold up M6.
+- **Build:** add market return (average across the universe on day *t*) and
+  momentum as extra input embeddings added to the return-token embedding. Next-day
+  target only; same model, data split and Δ as M4.
+- **Leakage:** every input at day *t* uses only closes up to day *t*; the market
+  average uses only the stocks that traded that day.
+- **Done when:** Δ for returns only vs returns plus each input, over a few seeds
+  with intervals, and shuffling an added input across dates removes its gain. A
+  null result is recorded as a result.
 
-### M6 — Tokeniser and scaling sweeps
+### M5 — Combining signals and their weights
 
-- **Goal:** research questions 2 and 3.
-- **Done when:**
-  - one table compares V = 64 / 256 / 1024 and quantile bins in common units;
-  - one loss-vs-parameters plot and one loss-vs-tokens plot, about 4 sizes each.
+- **Goal:** find out which information helps beyond past returns, and whether a
+  transformer weighs it better than a linear model does.
+- **Starts from:** the M4 model (returns only) and the M4b inputs as baselines.
+- **Stages,** each starting only when the one before has a result:
+  1. add LSEG data for the next-day target: stock option implied volatility,
+     scheduled earnings dates, and daily news counts per stock;
+  2. add LSEG data for the one-month target: analyst estimate revisions, earnings
+     surprises and short interest, then fundamentals.
+- **Test pull first:** before stage 1, pull about 5 tickers (including a few
+  delisted ones) to see which fields the educational LSEG account returns, how far
+  back they go, and how well they cover delisted stocks.
+- **What to expect:** the stage 1 inputs mostly predict how big the next move will
+  be (the spread of the next token), not its direction, so their gain shows up in
+  Δ rather than in sign accuracy. Stage 2 inputs carry a documented, slow drift
+  after surprises and revisions, so they belong with the one-month target.
+- **Slow data as events:** feed infrequent data as events (days since the last
+  revision, size of the change, earnings tomorrow), not as slowly changing levels.
+- **Two ways of weighting, compared:**
+  - one composite signal, with weights from a linear regression;
+  - separate input embeddings added to the return-token embedding, so the network
+    learns the combination.
+- **Targets:** the next-day return token, as in M4, and a one-month-ahead return.
+  For the one-month target, drop training samples whose target window crosses into
+  validation (and likewise at the test boundary), and bootstrap over blocks of
+  dates because neighbouring targets overlap.
+- **Fair comparison:** the linear model and the transformer get the same inputs and
+  targets and are scored with the same Δ.
+- **Leakage rules:**
+  - every input at day *t* uses only data known at the close of day *t*;
+  - a fundamental figure enters from its publication date, and later restatements
+    do not overwrite it;
+  - earnings dates are the scheduled dates as known in advance, not the actual
+    announcement dates filled in afterwards;
+  - news published after the close counts towards the next trading day;
+  - analyst estimates and short interest use the values as published on each date
+    (short interest from its release date, not its settlement date);
+  - no raw price levels, only returns and ratios;
+  - weights are fitted on train and versions chosen on validation; test stays locked.
+- **Done when:** one table shows Δ for returns only and for each added input, for
+  both targets, over a few seeds with intervals. An input counts as helping only if
+  removing it loses more than the seed-to-seed spread. Shuffling an added input
+  across dates must remove its gain. Null results are recorded too.
+- **If January runs short:** stage 2 moves to after the write-up.
+
+### M6 — Tokeniser sweep: bins, quantiles, clipping
+
+- **Goal:** research question 2 — which tokeniser choices matter. Follows directly
+  from M4, using the M4 model config and data.
+- **Compare:**
+  - number of bins: V = 64 / 256 / 1024;
+  - equal-width bins vs quantile bins (edges fitted on train only);
+  - clipping range, e.g. ±3 / ±4 (current) / ±6.
+- **Done when:** one table reports Δ with bootstrap intervals for each variant, in
+  common units (Δ against each tokeniser's own baseline, or log-likelihood per
+  return), with the shuffled control run for each tokeniser.
 - **Stretch:** patching and digits-as-text, which need model changes beyond vocab size.
 
-### M7 — Calibration, generation, attention
+### M7 — Scaling, calibration, generation, attention
 
-- **Goal:** research questions 4, 5 and 6.
+- **Goal:** research questions 3, 4, 5 and 6.
 - **Done when:**
+  - one loss-vs-parameters plot and one loss-vs-tokens plot, about 4 sizes each,
+    using the tokeniser chosen in M6;
   - a reliability plot for large moves, and a temperature T fitted on validation;
   - a stylised-facts panel for real vs sampled paths (tails, autocorrelation of
     returns and of absolute returns);
