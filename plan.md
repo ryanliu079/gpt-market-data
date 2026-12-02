@@ -10,8 +10,8 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
 | M0 | Repo and toolchain | Days 1–2 | Done, except the data-licence check |
 | M1 | ETF data in hand | Week 1 | Done |
 | M2 | Tokeniser is correct | Week 2 | Done |
-| M3 | End-to-end pipeline on ETFs | Week 2 | Next |
-| M4 | Full universe and headline result | Week 3 | |
+| M3 | End-to-end pipeline on ETFs | Week 2 | Done |
+| M4 | Full universe and headline result | Week 3 | Next |
 | M5 | Talk demo v1 | Week 3 | |
 | M6 | Tokeniser and scaling sweeps | Week 4 | |
 | M7 | Calibration, generation, attention | Week 5 | |
@@ -76,7 +76,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
   bin is over-full and bin 127 under-full. Harmless for training, but remember it
   when reading calibration plots in M7.
 
-### M3 — End-to-end pipeline on ETFs
+### M3 — End-to-end pipeline on ETFs (done)
 
 - **Goal:** the smallest model trains on real tokens and the measurement is trustworthy.
 - **Build:** data loader that samples windows within one ticker, never across
@@ -84,6 +84,26 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
   H₀, H_θ and Δ.
 - **Done when:** the model trains on ETFs with validation loss logged per run,
   and the shuffled-token control gives Δ ≈ 0.
+- **Result** (0.82M parameters, validation 2019–21, 9,084 tokens, 757 dates;
+  Δ in bits/token with a 95% interval from resampling dates):
+
+  | Run | H₀ | H_θ | Δ | 95% interval |
+  |---|---|---|---|---|
+  | Real ETF tokens | 7.0310 | 7.0317 | −0.0007 | −0.0038 to 0.0022 |
+  | Shuffled control | 7.0310 | 7.0339 | −0.0029 | −0.0053 to −0.0007 |
+  | Synthetic AR(1), ρ = 0.3 | 7.0546 | 7.0134 | +0.0412 | 0.0325 to 0.0499 |
+
+  - The control gives Δ ≈ 0 as required (slightly negative: the network's copy
+    of the histogram is a little worse than the histogram itself).
+  - The synthetic run has a known best-possible gain of 0.068 bits; the model
+    recovers 0.041, so the pipeline can detect structure of that size.
+  - On real ETF data the model only matches the histogram. With 36k training
+    tokens that is expected; it is not yet evidence for or against Δ > 0.
+  - Best validation loss is at step 100–125; after that the model memorises
+    (train loss falls to 3.67 nats while validation rises to 5.35).
+- **Carry forward:** XLC has too little pre-2019 history for a training window,
+  so it appears in validation only. Each run uses one seed; M4 should repeat the
+  headline run and control over a few seeds.
 
 ### M4 — Full universe and headline result
 

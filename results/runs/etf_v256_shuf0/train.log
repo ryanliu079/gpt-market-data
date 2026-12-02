@@ -1,0 +1,99 @@
+/Users/ryanliu/Programming/mini_LLM/src/train.py:202: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=(dtype == 'float16'))
+Overriding config with config/etf_v256.py:
+# M3 pipeline check: the brief's starting model on the 12-ETF token set.
+# Only ~36k training tokens, so this overfits within a few hundred steps;
+# the checkpoint kept is the one with the best validation loss.
+
+out_dir = 'out/etf_v256'
+dataset = 'etf_v256'
+
+eval_interval = 25
+eval_iters = 40
+log_interval = 25
+always_save_checkpoint = False
+wandb_log = False
+
+gradient_accumulation_steps = 1
+batch_size = 64
+block_size = 256
+
+n_layer = 4
+n_head = 4
+n_embd = 128
+dropout = 0.1
+
+learning_rate = 1e-3
+max_iters = 600
+lr_decay_iters = 600
+min_lr = 1e-4
+beta2 = 0.99
+warmup_iters = 50
+
+device = 'mps'
+dtype = 'float32'
+compile = False
+
+Overriding: out_dir = out/etf_v256_shuf0
+Overriding: dataset = etf_v256_shuf0
+tokens per iteration will be: 16,384
+found vocab_size = 256 (inside data/etf_v256_shuf0/meta.pkl)
+Initializing a new model from scratch
+number of parameters: 0.82M
+num decayed parameter tensors: 18, with 851,968 parameters
+num non-decayed parameter tensors: 9, with 1,152 parameters
+using fused AdamW: False
+step 0: train loss 5.5697, val loss 5.5707
+iter 0: loss 5.5683, time 1350.59ms, mfu -100.00%
+step 25: train loss 5.0217, val loss 4.9994
+saving checkpoint to out/etf_v256_shuf0
+iter 25: loss 5.0215, time 1135.02ms, mfu 0.03%
+step 50: train loss 4.8949, val loss 4.8800
+saving checkpoint to out/etf_v256_shuf0
+iter 50: loss 4.8926, time 1140.71ms, mfu 0.03%
+step 75: train loss 4.8918, val loss 4.8782
+saving checkpoint to out/etf_v256_shuf0
+iter 75: loss 4.8888, time 1109.46ms, mfu 0.03%
+step 100: train loss 4.8875, val loss 4.8755
+saving checkpoint to out/etf_v256_shuf0
+iter 100: loss 4.8931, time 1121.76ms, mfu 0.03%
+step 125: train loss 4.8881, val loss 4.8775
+iter 125: loss 4.8789, time 1170.87ms, mfu 0.03%
+step 150: train loss 4.8859, val loss 4.8760
+iter 150: loss 4.8839, time 1132.82ms, mfu 0.03%
+step 175: train loss 4.8601, val loss 4.8912
+iter 175: loss 4.8722, time 1090.72ms, mfu 0.03%
+step 200: train loss 4.8233, val loss 4.9060
+iter 200: loss 4.8314, time 1125.88ms, mfu 0.03%
+step 225: train loss 4.7888, val loss 4.9211
+iter 225: loss 4.7982, time 1098.41ms, mfu 0.03%
+step 250: train loss 4.7445, val loss 4.9458
+iter 250: loss 4.7615, time 1177.27ms, mfu 0.03%
+step 275: train loss 4.7038, val loss 4.9675
+iter 275: loss 4.7345, time 1232.31ms, mfu 0.03%
+step 300: train loss 4.6674, val loss 4.9836
+iter 300: loss 4.7000, time 1389.81ms, mfu 0.03%
+step 325: train loss 4.6257, val loss 4.9978
+iter 325: loss 4.6667, time 1319.27ms, mfu 0.03%
+step 350: train loss 4.5808, val loss 5.0187
+iter 350: loss 4.6172, time 1374.49ms, mfu 0.03%
+step 375: train loss 4.5309, val loss 5.0388
+iter 375: loss 4.5807, time 1354.82ms, mfu 0.03%
+step 400: train loss 4.4751, val loss 5.0576
+iter 400: loss 4.5455, time 1174.81ms, mfu 0.03%
+step 425: train loss 4.4159, val loss 5.0723
+iter 425: loss 4.5110, time 1151.24ms, mfu 0.03%
+step 450: train loss 4.3637, val loss 5.1007
+iter 450: loss 4.4870, time 1204.95ms, mfu 0.03%
+step 475: train loss 4.3082, val loss 5.1132
+iter 475: loss 4.4195, time 1279.48ms, mfu 0.03%
+step 500: train loss 4.2572, val loss 5.1278
+iter 500: loss 4.4092, time 1260.12ms, mfu 0.03%
+step 525: train loss 4.2142, val loss 5.1436
+iter 525: loss 4.3931, time 1338.11ms, mfu 0.03%
+step 550: train loss 4.1801, val loss 5.1496
+iter 550: loss 4.3370, time 1295.00ms, mfu 0.03%
+step 575: train loss 4.1384, val loss 5.1621
+iter 575: loss 4.3198, time 1273.19ms, mfu 0.03%
+step 600: train loss 4.1082, val loss 5.1704
+iter 600: loss 4.2934, time 1220.17ms, mfu 0.03%

@@ -120,7 +120,13 @@ def get_batch(split):
         data = np.memmap(os.path.join(data_dir, 'train.bin'), dtype=np.uint16, mode='r')
     else:
         data = np.memmap(os.path.join(data_dir, 'val.bin'), dtype=np.uint16, mode='r')
-    ix = torch.randint(len(data) - block_size, (batch_size,))
+    # market data: sample only windows that stay inside one ticker (see dataset.py)
+    starts_path = os.path.join(data_dir, f'{split}_starts_b{block_size}.npy')
+    if os.path.exists(starts_path):
+        starts = np.load(starts_path)
+        ix = starts[torch.randint(len(starts), (batch_size,)).numpy()]
+    else:
+        ix = torch.randint(len(data) - block_size, (batch_size,))
     x = torch.stack([torch.from_numpy((data[i:i+block_size]).astype(np.int64)) for i in ix])
     y = torch.stack([torch.from_numpy((data[i+1:i+1+block_size]).astype(np.int64)) for i in ix])
     if device_type == 'cuda':
