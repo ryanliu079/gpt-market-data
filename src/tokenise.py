@@ -149,16 +149,30 @@ def summarise(df: pd.DataFrame, cfg: TokeniserConfig) -> dict:
 
 # ------------------------------------------------------------------- main
 
-def tokenise_dir(raw_dir: Path, cfg: TokeniserConfig) -> pd.DataFrame:
-    frames = []
+def tokenise_dir(raw_dir: Path, cfg: TokeniserConfig, start: str | None = None):
+    """Tokenise every Parquet file in raw_dir. Returns (table, skipped).
+
+    A file that fails validation (for example a non-positive price) or is too
+    short to give a token is skipped and listed, never silently repaired.
+    """
+    frames, skipped = [], []
     for path in sorted(raw_dir.glob("*.parquet")):
         raw = pd.read_parquet(path)
-        t = tokenise_series(raw["date"], raw["close"], cfg)
-        t.insert(0, "ric", raw["ric"].iloc[0])
+        if start is not None:
+            raw = raw[raw["date"] >= pd.Timestamp(start)]
+        try:
+            t = tokenise_series(raw["date"], raw["close"], cfg)
+        except ValueError as e:
+            skipped.append((path.stem, str(e)))
+            continue
+        if t.empty:
+            skipped.append((path.stem, "too short"))
+            continue
+        t.insert(0, "ric", path.stem)
         frames.append(t)
     if not frames:
-        raise SystemExit(f"No Parquet files in {raw_dir}. Run fetch_lseg.py first.")
-    return pd.concat(frames, ignore_index=True)
+        raise SystemExit(f"No usable Parquet files in {raw_dir}. Run fetch_lseg.py first.")
+    return pd.concat(frames, ignore_index=True), skipped
 
 
 def main():
@@ -166,13 +180,14 @@ def main():
     p.add_argument("--raw", type=Path, default=RAW_DIR)
     p.add_argument("--out", type=Path, default=TOKEN_DIR)
     p.add_argument("--name", default=None, help="output name (default: tok_v<vocab>)")
+    p.add_argument("--start", default=None, help="ignore prices before this date")
     for f, v in asdict(TokeniserConfig()).items():
         p.add_argument(f"--{f}", type=type(v), default=v)
     args = p.parse_args()
     cfg = TokeniserConfig(**{f: getattr(args, f) for f in asdict(TokeniserConfig())})
     name = args.name or f"tok_v{cfg.vocab_size}"
 
-    df = tokenise_dir(args.raw, cfg)
+    df, skipped = tokenise_dir(args.raw, cfg, args.start)
     args.out.mkdir(parents=True, exist_ok=True)
     df.to_parquet(args.out / f"{name}.parquet", index=False)
 
@@ -180,10 +195,15 @@ def main():
         tokens=("token", "size"), segments=("segment", "nunique"),
         first=("date", "min"), last=("date", "max"), z_std=("z", "std"),
     )
-    meta = {"config": asdict(cfg), "tickers": int(df["ric"].nunique()), **summarise(df, cfg)}
+    meta = {"config": asdict(cfg), "tickers": int(df["ric"].nunique()),
+            "skipped": skipped, **summarise(df, cfg)}
     (args.out / f"{name}.json").write_text(json.dumps(meta, indent=2))
 
-    print(per_ric.to_string())
+    if len(per_ric) <= 30:
+        print(per_ric.to_string())
+    else:
+        per_ric.to_csv(args.out / f"{name}_per_ticker.csv")
+        print(per_ric[["tokens", "segments", "z_std"]].describe().round(3).to_string())
     print(json.dumps(meta, indent=2))
     print(f"\nSaved {len(df):,} tokens to {args.out / (name + '.parquet')}")
 

@@ -6,14 +6,17 @@ Usage (from the repo root):
     uv run python src/fetch_lseg.py --check          # one small test pull, saves nothing
     uv run python src/fetch_lseg.py                  # the 12-ETF sanity-check set
     uv run python src/fetch_lseg.py --rics AAPL.O MSFT.O
+    uv run python src/fetch_lseg.py --universe sp500 # S&P 500, past and present
 
 Raw data goes to data/raw/ (gitignored). Only summary statistics are printed,
 never the prices themselves.
 """
 
 import argparse
+import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -59,6 +62,41 @@ def fetch_one(ld, ric: str, field: str, start: str, end: str | None) -> pd.DataF
     return df
 
 
+def sp500_universe(ld, since: str, until: str) -> pd.DataFrame:
+    """Every RIC that has been in the S&P 500 between `since` and `until`.
+
+    Union of today's constituents and every joiner or leaver in the period.
+    Delisted names come back with LSEG's "^" suffix (e.g. "XYZ.N^F09") and
+    their price history is still available under that code.
+    """
+    current = ld.get_data("0#.SPX", ["TR.RIC"])["RIC"].dropna()
+    events = ld.get_data(
+        ".SPX",
+        ["TR.IndexJLConstituentChangeDate", "TR.IndexJLConstituentRIC", "TR.IndexJLConstituentRIC.change"],
+        {"SDate": since, "EDate": until, "IC": "B"},
+    )
+    changed = events["Constituent RIC"].dropna()
+    current, changed = set(current) - {""}, set(changed) - {""}
+    rics = sorted(current | changed)
+    return pd.DataFrame({
+        "ric": rics,
+        "current": [r in current for r in rics],
+        "delisted": ["^" in r for r in rics],
+    })
+
+
+def fetch_with_retry(ld, ric, field, start, end, tries: int = 3) -> pd.DataFrame:
+    for attempt in range(tries):
+        try:
+            return fetch_one(ld, ric, field, start, end)
+        except ValueError:
+            raise  # "no data returned" will not improve on retry
+        except Exception:
+            if attempt == tries - 1:
+                raise
+            time.sleep(5 * (attempt + 1))
+
+
 def summarise(df: pd.DataFrame) -> dict:
     """Quality checks that reveal problems without printing any prices."""
     r = np.log(df["close"]).diff().dropna()
@@ -82,6 +120,9 @@ def main():
     p.add_argument("--end", default=None)
     p.add_argument("--out", type=Path, default=RAW_DIR)
     p.add_argument("--check", action="store_true", help="test the connection with SPY only; save nothing")
+    p.add_argument("--universe", choices=["sp500"], default=None,
+                   help="pull a whole index, past and present members, into data/raw_<universe>/")
+    p.add_argument("--refetch", action="store_true", help="pull again even if the file exists")
     args = p.parse_args()
     # Without an explicit end date LSEG returns only the latest 20 points.
     if args.end is None:
@@ -94,22 +135,48 @@ def main():
             print("Connection OK:", summarise(df))
             return
 
+        quiet = args.universe is not None
+        if args.universe == "sp500":
+            if args.out == RAW_DIR:
+                args.out = ROOT / "data" / "raw_sp500"
+            uni = sp500_universe(ld, args.start, args.end)
+            (ROOT / "data" / "universe").mkdir(parents=True, exist_ok=True)
+            uni.to_parquet(ROOT / "data" / "universe" / "sp500.parquet", index=False)
+            args.rics = uni["ric"].tolist()
+            print(f"S&P 500 universe: {len(uni)} names, {int(uni['current'].sum())} current, "
+                  f"{int(uni['delisted'].sum())} delisted", flush=True)
+
         args.out.mkdir(parents=True, exist_ok=True)
-        rows, failed = [], []
-        for ric in args.rics:
-            try:
-                df = fetch_one(ld, ric, args.field, args.start, args.end)
-            except Exception as e:  # keep going; report at the end
-                failed.append((ric, str(e)))
-                print(f"FAILED {ric}: {e}")
+        rows, failed, skipped = [], [], 0
+        for i, ric in enumerate(args.rics, 1):
+            path = args.out / f"{ric}.parquet"
+            if path.exists() and not args.refetch:
+                skipped += 1
                 continue
-            df.to_parquet(args.out / f"{ric}.parquet", index=False)
+            try:
+                df = fetch_with_retry(ld, ric, args.field, args.start, args.end)
+            except Exception as e:  # keep going; report at the end
+                failed.append((ric, str(e)[:200]))
+                if not quiet:
+                    print(f"FAILED {ric}: {e}")
+                continue
+            df.to_parquet(path, index=False)
             rows.append({"ric": ric, **summarise(df)})
+            if quiet and i % 100 == 0:
+                print(f"{i}/{len(args.rics)} done, {len(failed)} failed", flush=True)
 
         if rows:
-            print(pd.DataFrame(rows).to_string(index=False))
-        print(f"\nSaved {len(rows)} of {len(args.rics)} tickers to {args.out}")
-        if failed:
+            table = pd.DataFrame(rows)
+            if quiet:  # too long to print: save it, show the aggregate
+                table.to_csv(args.out / "_summary.csv", index=False,
+                             mode="a", header=not (args.out / "_summary.csv").exists())
+                print(table[["rows", "max_gap_days", "max_abs_logret"]].describe().round(3).to_string())
+            else:
+                print(table.to_string(index=False))
+        (args.out / "_failed.json").write_text(json.dumps(failed, indent=1))
+        print(f"\nSaved {len(rows)} of {len(args.rics)} tickers to {args.out} "
+              f"({skipped} already present, {len(failed)} failed)")
+        if failed and not quiet:
             sys.exit(f"{len(failed)} failed: {[r for r, _ in failed]}")
     finally:
         ld.close_session()

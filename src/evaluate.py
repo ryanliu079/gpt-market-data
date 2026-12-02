@@ -121,7 +121,8 @@ def cluster_bootstrap_ci(values: np.ndarray, groups: np.ndarray, n_boot: int = 2
 
 
 def evaluate(out_dir, tokens: str, split: str = "val", stride: int = 32,
-             device: str = "mps", unlock_test: bool = False) -> dict:
+             device: str = "mps", unlock_test: bool = False,
+             recent_since: str = "2005-01-01") -> dict:
     if split == "test" and not unlock_test:
         raise SystemExit("The test split is locked. Pass --unlock-test for the final run only.")
     if split == "train":
@@ -140,6 +141,15 @@ def evaluate(out_dir, tokens: str, split: str = "val", stride: int = 32,
     gain = scored["logp_model"] - logp_hist  # per-token information gain, bits
     lo, hi = cluster_bootstrap_ci(gain, ev["date"].to_numpy())
 
+    # A tougher baseline: the histogram of recent train data only. Old data has
+    # many more unchanged closes (prices moved in 1/8 and 1/16 dollar steps
+    # before 2001), so the all-train histogram is a poor fit to modern tokens.
+    train = df[df["split"] == "train"]
+    recent = train.loc[train["date"] >= recent_since, "token"].to_numpy()
+    logp_recent = histogram_logp(recent, vocab)[tok]
+    gain_recent = scored["logp_model"] - logp_recent
+    lo_r, hi_r = cluster_bootstrap_ci(gain_recent, ev["date"].to_numpy())
+
     # Sign of the move: does the model's P(up) beat always guessing the train majority?
     up = tok >= vocab // 2
     train_up = float((df.loc[df["split"] == "train", "token"] >= vocab // 2).mean())
@@ -152,6 +162,9 @@ def evaluate(out_dir, tokens: str, split: str = "val", stride: int = 32,
         "H_model_bits": round(float(-scored["logp_model"].mean()), 4),
         "delta_bits": round(float(gain.mean()), 4),
         "delta_ci95": [round(lo, 4), round(hi, 4)],
+        "H0_recent_bits": round(float(-logp_recent.mean()), 4),
+        "delta_recent_bits": round(float(gain_recent.mean()), 4),
+        "delta_recent_ci95": [round(lo_r, 4), round(hi_r, 4)],
         "sign_acc_model": round(float(((scored["p_up"] > 0.5) == up).mean()), 4),
         "sign_acc_majority": round(float((up == (train_up > 0.5)).mean()), 4),
         "ckpt_iter": int(ckpt["iter_num"]),

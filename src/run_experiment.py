@@ -59,7 +59,7 @@ def main():
     }
     curve, tail, t0 = [], [], time.time()
     try:
-        with open(run_dir / "train.log", "w") as log:
+        with open(run_dir / "train.log", "w", buffering=1) as log:
             proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, text=True)
             for line in proc.stdout:

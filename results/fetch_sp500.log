@@ -1,0 +1,24 @@
+S&P 500 universe: 1293 names, 503 current, 624 delisted
+100/1293 done, 1 failed
+200/1293 done, 3 failed
+300/1293 done, 3 failed
+400/1293 done, 3 failed
+500/1293 done, 7 failed
+600/1293 done, 8 failed
+700/1293 done, 8 failed
+800/1293 done, 8 failed
+900/1293 done, 8 failed
+1000/1293 done, 10 failed
+1100/1293 done, 10 failed
+1200/1293 done, 11 failed
+            rows  max_gap_days  max_abs_logret
+count   1282.000      1282.000        1282.000
+mean    6436.803         9.257           0.384
+std     3298.460        73.374           0.281
+min        2.000         1.000           0.009
+25%     3940.500         5.000           0.221
+50%     6366.500         7.000           0.310
+75%     8906.500         7.000           0.443
+max    11572.000      2408.000           3.308
+
+Saved 1282 of 1293 tickers to /Users/ryanliu/Programming/mini_LLM/data/raw_sp500 (0 already present, 11 failed)

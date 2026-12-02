@@ -11,7 +11,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
 | M1 | ETF data in hand | Week 1 | Done |
 | M2 | Tokeniser is correct | Week 2 | Done |
 | M3 | End-to-end pipeline on ETFs | Week 2 | Done |
-| M4 | Full universe and headline result | Week 3 | Next |
+| M4 | Full universe and headline result | Week 3 | Done |
 | M4b | Market inputs (side quest of M4) | With M4 | |
 | M5 | Combining signals and their weights | After M4 | |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | |
@@ -106,7 +106,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
   so it appears in validation only. Each run uses one seed; M4 should repeat the
   headline run and control over a few seeds.
 
-### M4 — Full universe and headline result
+### M4 — Full universe and headline result (done)
 
 - **Goal:** answer "does it learn anything?"
 - **Build:** scale the fetch to a few thousand stocks (about 15M tokens); train
@@ -114,6 +114,38 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
 - **Done when:** Δ on validation is reported with a bootstrap confidence interval
   and is clearly above the shuffled control; sign-of-move accuracy is reported
   separately.
+- **Data:** S&P 500 past and present (every member since 1995, the earliest
+  constituent record LSEG has), daily closes from 1981. 1,282 of 1,293 names
+  pulled (11 delisted names had no price data); 1,278 tokenised.
+  8.22M tokens: train 6.83M, validation 0.54M, test 0.85M.
+- **Result** (0.82M parameters, validation 2019–21, 540,004 tokens, 757 dates,
+  3 seeds each; bits/token; interval is 95% from resampling dates):
+
+  | Run | Seed | H_θ | Δ vs all-train histogram | 95% interval |
+  |---|---|---|---|---|
+  | Real | 1337 | 6.9592 | +0.0876 | 0.0831 to 0.0923 |
+  | Real | 1 | 6.9595 | +0.0874 | 0.0826 to 0.0923 |
+  | Real | 2 | 6.9622 | +0.0847 | 0.0805 to 0.0888 |
+  | Shuffled | 1337 | 6.9960 | +0.0509 | 0.0499 to 0.0518 |
+  | Shuffled | 1 | 6.9960 | +0.0508 | 0.0499 to 0.0517 |
+  | Shuffled | 2 | 6.9964 | +0.0505 | 0.0495 to 0.0514 |
+
+  - **Gain from time ordering: 0.036 bits/token** (mean real H_θ 6.9603 vs
+    shuffled 6.9961, on identical validation tokens; H₀ = 7.0468). Seed standard
+    deviation is 0.0017 for real and 0.0002 for shuffled.
+  - The shuffled control is not zero: +0.051 bits comes from reading a stock's
+    general character (rate of unchanged closes, width of moves) off the context.
+  - Sign of the move: model 53.0–53.1% vs 53.2% for the majority guess. No skill.
+  - Validation loss was still falling slowly at step 3,000; runs are not fully
+    converged.
+- **Tick-size effect:** before 2001 US prices moved in 1/8 and 1/16 dollar
+  steps, so 14% of 1981–96 closes are unchanged against 0.6% in validation. The
+  all-train histogram is therefore an easy baseline. Against a 2005+ train
+  histogram the real runs give Δ = +0.028 to +0.031. That baseline is not valid
+  for the shuffled runs, because shuffling mixes training years.
+- **Carry forward:** 1981–94 only contains stocks still in the index at the end
+  of 1994 or later (extra survivorship). 143 one-day moves beyond ±0.7 log
+  (111 down) are unchecked; some rises may be unadjusted corporate actions.
 
 ### M4b — Market inputs (side quest of M4)
 
