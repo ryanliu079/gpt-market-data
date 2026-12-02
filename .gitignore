@@ -1,0 +1,16 @@
+# Never commit raw or tokenised data (LSEG licence)
+data/
+# Checkpoints
+out*/
+*.pt
+*.bin
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Secrets
+.env
+lseg-data.config.json

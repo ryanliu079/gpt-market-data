@@ -1,0 +1,26 @@
+Overriding: out_dir = out/shakespeare_char
+Overriding: device = mps
+Overriding: dtype = float32
+Overriding: compile = False
+Overriding: num_samples = 1
+Overriding: max_new_tokens = 400
+number of parameters: 0.80M
+Loading meta from data/shakespeare_char/meta.pkl...
+
+That not Marcius for me, farewell?
+
+POMPEY:
+This maid not foot myself.
+
+BRUTUS:
+I have count the brother's sold
+He at have unful have than on me sumbler'd
+As fave the lime happy in fond est.
+
+DUKE OF YORK:
+Have think affoorth your highnesss
+For in maken comple, that a charge the slast,
+And in my find soppent; and the his more flaint
+The devil to pointed; and with make you soul he come,
+I'll the sh
+---------------

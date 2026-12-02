@@ -1,0 +1,101 @@
+/Users/ryanliu/Programming/mini_LLM/src/train.py:196: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=(dtype == 'float16'))
+Overriding config with config/shakespeare_char_laptop.py:
+# M0 smoke test: character-level Shakespeare on a laptop (Apple Silicon / MPS).
+# Model size matches the project brief's starting config (~0.8M parameters).
+
+out_dir = 'out/shakespeare_char'
+dataset = 'shakespeare_char'
+
+eval_interval = 250
+eval_iters = 50
+log_interval = 50
+always_save_checkpoint = False  # only save when val loss improves
+wandb_log = False
+
+gradient_accumulation_steps = 1
+batch_size = 64
+block_size = 256
+
+n_layer = 4
+n_head = 4
+n_embd = 128
+dropout = 0.1
+
+learning_rate = 1e-3
+max_iters = 2000
+lr_decay_iters = 2000
+min_lr = 1e-4
+beta2 = 0.99
+warmup_iters = 100
+
+device = 'mps'
+dtype = 'float32'
+compile = False
+
+tokens per iteration will be: 16,384
+found vocab_size = 65 (inside data/shakespeare_char/meta.pkl)
+Initializing a new model from scratch
+number of parameters: 0.80M
+num decayed parameter tensors: 18, with 827,520 parameters
+num non-decayed parameter tensors: 9, with 1,152 parameters
+using fused AdamW: False
+step 0: train loss 4.1915, val loss 4.1901
+iter 0: loss 4.1916, time 4380.85ms, mfu -100.00%
+iter 50: loss 2.8404, time 77.85ms, mfu 0.43%
+iter 100: loss 2.5553, time 93.49ms, mfu 0.42%
+iter 150: loss 2.4914, time 89.33ms, mfu 0.42%
+iter 200: loss 2.4465, time 88.11ms, mfu 0.41%
+step 250: train loss 2.3833, val loss 2.3964
+saving checkpoint to out/shakespeare_char
+iter 250: loss 2.3988, time 1433.50ms, mfu 0.37%
+iter 300: loss 2.3627, time 78.32ms, mfu 0.38%
+iter 350: loss 2.3073, time 78.76ms, mfu 0.38%
+iter 400: loss 2.2560, time 78.50ms, mfu 0.39%
+iter 450: loss 2.2051, time 93.10ms, mfu 0.38%
+step 500: train loss 2.0351, val loss 2.1109
+saving checkpoint to out/shakespeare_char
+iter 500: loss 2.1348, time 1402.69ms, mfu 0.35%
+iter 550: loss 2.0876, time 78.64ms, mfu 0.36%
+iter 600: loss 2.0109, time 83.49ms, mfu 0.36%
+iter 650: loss 1.9433, time 74.80ms, mfu 0.37%
+iter 700: loss 1.9484, time 83.33ms, mfu 0.37%
+step 750: train loss 1.7706, val loss 1.9026
+saving checkpoint to out/shakespeare_char
+iter 750: loss 1.9190, time 1559.75ms, mfu 0.34%
+iter 800: loss 1.8627, time 83.48ms, mfu 0.34%
+iter 850: loss 1.7940, time 84.08ms, mfu 0.35%
+iter 900: loss 1.7802, time 84.77ms, mfu 0.35%
+iter 950: loss 1.7530, time 79.74ms, mfu 0.36%
+step 1000: train loss 1.6358, val loss 1.8180
+saving checkpoint to out/shakespeare_char
+iter 1000: loss 1.7200, time 1543.36ms, mfu 0.33%
+iter 1050: loss 1.7359, time 83.83ms, mfu 0.33%
+iter 1100: loss 1.7008, time 80.38ms, mfu 0.34%
+iter 1150: loss 1.6861, time 85.85ms, mfu 0.35%
+iter 1200: loss 1.6846, time 85.59ms, mfu 0.35%
+step 1250: train loss 1.5474, val loss 1.7252
+saving checkpoint to out/shakespeare_char
+iter 1250: loss 1.6766, time 1450.54ms, mfu 0.32%
+iter 1300: loss 1.6884, time 84.81ms, mfu 0.32%
+iter 1350: loss 1.6509, time 81.22ms, mfu 0.33%
+iter 1400: loss 1.6117, time 79.31ms, mfu 0.34%
+iter 1450: loss 1.6177, time 85.88ms, mfu 0.35%
+step 1500: train loss 1.5048, val loss 1.6914
+saving checkpoint to out/shakespeare_char
+iter 1500: loss 1.6101, time 1422.64ms, mfu 0.31%
+iter 1550: loss 1.6245, time 78.77ms, mfu 0.33%
+iter 1600: loss 1.6110, time 79.40ms, mfu 0.33%
+iter 1650: loss 1.5958, time 81.92ms, mfu 0.34%
+iter 1700: loss 1.6174, time 79.00ms, mfu 0.35%
+step 1750: train loss 1.4717, val loss 1.6661
+saving checkpoint to out/shakespeare_char
+iter 1750: loss 1.5452, time 1440.08ms, mfu 0.32%
+iter 1800: loss 1.5316, time 81.83ms, mfu 0.33%
+iter 1850: loss 1.5807, time 79.77ms, mfu 0.34%
+iter 1900: loss 1.5870, time 81.91ms, mfu 0.34%
+iter 1950: loss 1.5887, time 83.77ms, mfu 0.35%
+step 2000: train loss 1.4603, val loss 1.6532
+saving checkpoint to out/shakespeare_char
+iter 2000: loss 1.5635, time 1527.87ms, mfu 0.32%
+uv run python src/train.py config/shakespeare_char_laptop.py  22.29s user 4.99s system 14% cpu 3:05.69 total
