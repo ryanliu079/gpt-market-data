@@ -1,0 +1,44 @@
+{
+  "name": "m5lin_mkt",
+  "milestone": "M5",
+  "started": "2026-12-03T18:05:16",
+  "commit": "3568350+dirty",
+  "model": "linear",
+  "tokens": "sp500_v256_m5",
+  "aux_features": "mkt",
+  "epochs": 5,
+  "lr": 0.003,
+  "batch": 8192,
+  "seed": 0,
+  "status": "ok",
+  "eval": {
+    "split": "val",
+    "tokens_scored": 540004,
+    "aux_features": [
+      "mkt"
+    ],
+    "model": "linear softmax",
+    "delta_bits": 0.0563,
+    "delta_ci95": [
+      0.0494,
+      0.063
+    ],
+    "delta_recent_bits": -0.0007,
+    "delta_recent_ci95": [
+      -0.0068,
+      0.0053
+    ],
+    "delta_has_iv_bits": 0.0573,
+    "delta_has_iv_ci95": [
+      0.0504,
+      0.0639
+    ],
+    "delta_has_earn_bits": 0.0566,
+    "delta_has_earn_ci95": [
+      0.0496,
+      0.0633
+    ],
+    "sign_acc_model": 0.5289
+  },
+  "seconds": 28.8
+}

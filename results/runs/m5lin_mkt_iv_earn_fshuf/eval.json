@@ -1,0 +1,51 @@
+{
+  "name": "m5lin_mkt_iv_earn_fshuf",
+  "milestone": "M5",
+  "started": "2026-12-03T18:07:24",
+  "commit": "3568350+dirty",
+  "model": "linear",
+  "tokens": "sp500_v256_m5_fshuf0",
+  "aux_features": "mkt,iv_rv,iv_term,iv_chg,has_iv,earn_since,earn_due,has_earn",
+  "epochs": 5,
+  "lr": 0.003,
+  "batch": 8192,
+  "seed": 0,
+  "status": "ok",
+  "eval": {
+    "split": "val",
+    "tokens_scored": 540004,
+    "aux_features": [
+      "mkt",
+      "iv_rv",
+      "iv_term",
+      "iv_chg",
+      "has_iv",
+      "earn_since",
+      "earn_due",
+      "has_earn"
+    ],
+    "model": "linear softmax",
+    "delta_bits": 0.0575,
+    "delta_ci95": [
+      0.0522,
+      0.0624
+    ],
+    "delta_recent_bits": 0.0005,
+    "delta_recent_ci95": [
+      -0.0039,
+      0.0046
+    ],
+    "delta_has_iv_bits": 0.0588,
+    "delta_has_iv_ci95": [
+      0.0537,
+      0.0638
+    ],
+    "delta_has_earn_bits": 0.0578,
+    "delta_has_earn_ci95": [
+      0.0526,
+      0.0627
+    ],
+    "sign_acc_model": 0.532
+  },
+  "seconds": 33.8
+}

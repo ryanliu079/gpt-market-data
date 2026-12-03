@@ -11,6 +11,7 @@ histogram and against the recent-train histogram (2005 on), each with a
 
 import argparse
 import json
+import pickle
 import sys
 from pathlib import Path
 
@@ -78,12 +79,17 @@ def evaluate(out_dir, tokens: str, split: str = "val", stride: int = 32, device:
     model, ckpt = load_model(out_dir, device)
     df = load_tokens(tokens)
     toks = df["token"].to_numpy(np.int64)
+    data_dir = ROOT / "data" / ckpt["dataset"]
     feats = None
     if ckpt["aux_cols"]:
-        f = standardise(compute_features(df), (df["split"] == "train").to_numpy())
-        if "_fshuf" in ckpt["dataset"]:
-            f = shuffle_features(df, f, int(ckpt["dataset"].rsplit("_fshuf", 1)[1]))
-        feats = f[ckpt["aux_features"]].to_numpy(np.float32)
+        if (data_dir / "all_aux.npy").exists():
+            feats = np.load(data_dir / "all_aux.npy")[:, ckpt["aux_cols"]]
+        else:  # M4b datasets built before all_aux.npy existed
+            f = standardise(compute_features(df), (df["split"] == "train").to_numpy())
+            if "_fshuf" in ckpt["dataset"]:
+                f = shuffle_features(df, f, int(ckpt["dataset"].rsplit("_fshuf", 1)[1]))
+            feats = f[ckpt["aux_features"]].to_numpy(np.float32)
+        assert len(feats) == len(df)
 
     rows, logp_model, p_up = score_split(model, toks, feats, df, split, ckpt["model_args"]["block_size"],
                                          stride, device)
@@ -101,6 +107,26 @@ def evaluate(out_dir, tokens: str, split: str = "val", stride: int = 32, device:
         out[f"H0{tag}_bits"] = round(float(-logp_hist.mean()), 4)
         out[f"delta{tag}_bits"] = round(float(gain.mean()), 4)
         out[f"delta{tag}_ci95"] = [round(lo, 4), round(hi, 4)]
+    # Δ on the rows where a stock has an input at all (from the unshuffled base set),
+    # so inputs that cover only part of the universe are judged where they exist
+    meta_path = data_dir / "meta.pkl"
+    if meta_path.exists():
+        with open(meta_path, "rb") as fh:
+            meta = pickle.load(fh)
+        base_dir = ROOT / "data" / meta.get("base", ckpt["dataset"])
+        if (base_dir / "all_aux.npy").exists():
+            with open(base_dir / "meta.pkl", "rb") as fh:
+                base_cols = pickle.load(fh)["aux_features"]
+            base_all = np.load(base_dir / "all_aux.npy", mmap_mode="r")
+            logp_hist = histogram_logp(train["token"].to_numpy(), vocab)[tok]
+            for flag in [c for c in ("has_iv", "has_earn") if c in base_cols]:
+                m = np.asarray(base_all[rows, base_cols.index(flag)]) > 0.5
+                gain = (logp_model - logp_hist)[m]
+                lo, hi = cluster_bootstrap_ci(gain, dates[m])
+                out[f"delta_{flag}_bits"] = round(float(gain.mean()), 4)
+                out[f"delta_{flag}_ci95"] = [round(lo, 4), round(hi, 4)]
+                out[f"tokens_{flag}"] = int(m.sum())
+    np.savez_compressed(Path(out_dir) / f"{split}_scores.npz", row=rows, logp=logp_model.astype(np.float32))
     out["H_model_bits"] = round(float(-logp_model.mean()), 4)
     up = tok >= vocab // 2
     train_up = float((train["token"] >= vocab // 2).mean())

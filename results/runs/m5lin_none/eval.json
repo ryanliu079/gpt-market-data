@@ -1,0 +1,42 @@
+{
+  "name": "m5lin_none",
+  "milestone": "M5",
+  "started": "2026-12-03T18:04:47",
+  "commit": "3568350+dirty",
+  "model": "linear",
+  "tokens": "sp500_v256_m5",
+  "aux_features": "",
+  "epochs": 5,
+  "lr": 0.003,
+  "batch": 8192,
+  "seed": 0,
+  "status": "ok",
+  "eval": {
+    "split": "val",
+    "tokens_scored": 540004,
+    "aux_features": [],
+    "model": "linear softmax",
+    "delta_bits": 0.0559,
+    "delta_ci95": [
+      0.0507,
+      0.0608
+    ],
+    "delta_recent_bits": -0.0011,
+    "delta_recent_ci95": [
+      -0.0054,
+      0.003
+    ],
+    "delta_has_iv_bits": 0.0566,
+    "delta_has_iv_ci95": [
+      0.0515,
+      0.0616
+    ],
+    "delta_has_earn_bits": 0.0561,
+    "delta_has_earn_ci95": [
+      0.051,
+      0.061
+    ],
+    "sign_acc_model": 0.5315
+  },
+  "seconds": 30.5
+}

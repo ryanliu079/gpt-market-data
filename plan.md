@@ -198,6 +198,9 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
 - **Stages,** each starting only when the one before has a result:
   1. add LSEG data for the next-day target: stock option implied volatility,
      scheduled earnings dates, and daily news counts per stock;
+     (news is deferred, decided 2026-12-02: revisit only if implied volatility
+     and earnings show a gain. `src/fetch_news.py` is ready; all validation names
+     for 2019-21 cost about 100,000 requests, roughly a day of pulling);
   2. add LSEG data for the one-month target: analyst estimate revisions, earnings
      surprises and short interest, then fundamentals.
 - **Test pull first:** before stage 1, pull about 5 tickers (including a few
@@ -235,6 +238,38 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
   removing it loses more than the seed-to-seed spread. Shuffling an added input
   across dates must remove its gain. Null results are recorded too.
 - **If January runs short:** stage 2 moves to after the write-up.
+- **Stage 1 progress (2026-12-03):**
+  - Data pulled (`src/fetch_m5.py`, all to `data/m5/`): implied volatility for 664
+    tickers (still-listed only, from 2006), earnings 1,244, fundamentals 1,266,
+    estimates 1,245, short interest 669 (still-listed only).
+  - **Earnings dates:** LSEG has no historical *scheduled* dates, only actual ones.
+    The leak-free input uses only past reports: days since the last report dated
+    before day *t*, and a bump when the next one is due (reports are 89–94 days
+    apart in the middle half). An "oracle" arm flags actual report dates on *t* or
+    *t*+1; it is a ceiling showing what scheduled dates would be worth, never a result.
+  - Built: `src/m5_features.py` (implied volatility against the tokeniser's own
+    volatility forecast, term slope, daily change; earnings timing),
+    `src/aux_features.py` now takes feature groups, `src/linear_m5.py` (the linear
+    way of weighting: a softmax over the 256 bins with linear logits, so it is
+    scored with the same Δ), `run_m4b.py --set m5` for the GPT grid. Validation
+    coverage: 83% of tokens have implied volatility, 98% a past report.
+  - **Linear results** (validation, Δ vs all-train histogram, bits/token; the
+    linear inputs are a returns summary plus the same extra columns as the GPT):
+
+    | Inputs | Linear Δ | Gain over linear returns only |
+    |---|---|---|
+    | Returns summary only | 0.0559 | — |
+    | + market return | 0.0563 | +0.0004 |
+    | + market, implied volatility | 0.0792 | +0.0233 |
+    | + market, earnings timing | 0.0643 | +0.0084 |
+    | + market, implied volatility, earnings | 0.0817 | +0.0258 |
+    | same, shuffled across dates | 0.0575 | +0.0016 |
+    | Oracle (actual earnings dates; ceiling) | 0.0921 | +0.0362 |
+
+    The linear model cannot use market return (+0.0004), while the GPT gained
+    +0.012 from it in M4b: what matters is the size of yesterday's market move,
+    which a linear function of the signed return cannot express.
+  - GPT grid (7 arms × 3 seeds) running; results to follow.
 
 ### M6 — Tokeniser sweep: bins, quantiles, clipping
 

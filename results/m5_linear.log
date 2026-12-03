@@ -1,0 +1,272 @@
+[m5lin_none] inputs: returns summary + nothing; 6,833,259 train rows, 540,004 val rows
+  epoch 1: train loss 4.9673 nats
+  epoch 2: train loss 4.7585 nats
+  epoch 3: train loss 4.7460 nats
+  epoch 4: train loss 4.7440 nats
+  epoch 5: train loss 4.7435 nats
+{
+  "split": "val",
+  "tokens_scored": 540004,
+  "aux_features": [],
+  "model": "linear softmax",
+  "delta_bits": 0.0559,
+  "delta_ci95": [
+    0.0507,
+    0.0608
+  ],
+  "delta_recent_bits": -0.0011,
+  "delta_recent_ci95": [
+    -0.0054,
+    0.003
+  ],
+  "delta_has_iv_bits": 0.0566,
+  "delta_has_iv_ci95": [
+    0.0515,
+    0.0616
+  ],
+  "delta_has_earn_bits": 0.0561,
+  "delta_has_earn_ci95": [
+    0.051,
+    0.061
+  ],
+  "sign_acc_model": 0.5315
+}
+[m5lin_mkt] inputs: returns summary + ['mkt']; 6,833,259 train rows, 540,004 val rows
+  epoch 1: train loss 4.9810 nats
+  epoch 2: train loss 4.7594 nats
+  epoch 3: train loss 4.7455 nats
+  epoch 4: train loss 4.7433 nats
+  epoch 5: train loss 4.7428 nats
+{
+  "split": "val",
+  "tokens_scored": 540004,
+  "aux_features": [
+    "mkt"
+  ],
+  "model": "linear softmax",
+  "delta_bits": 0.0563,
+  "delta_ci95": [
+    0.0494,
+    0.063
+  ],
+  "delta_recent_bits": -0.0007,
+  "delta_recent_ci95": [
+    -0.0068,
+    0.0053
+  ],
+  "delta_has_iv_bits": 0.0573,
+  "delta_has_iv_ci95": [
+    0.0504,
+    0.0639
+  ],
+  "delta_has_earn_bits": 0.0566,
+  "delta_has_earn_ci95": [
+    0.0496,
+    0.0633
+  ],
+  "sign_acc_model": 0.5289
+}
+[m5lin_mkt_iv] inputs: returns summary + ['mkt', 'iv_rv', 'iv_term', 'iv_chg', 'has_iv']; 6,833,259 train rows, 540,004 val rows
+  epoch 1: train loss 4.9620 nats
+  epoch 2: train loss 4.7587 nats
+  epoch 3: train loss 4.7426 nats
+  epoch 4: train loss 4.7401 nats
+  epoch 5: train loss 4.7394 nats
+{
+  "split": "val",
+  "tokens_scored": 540004,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv"
+  ],
+  "model": "linear softmax",
+  "delta_bits": 0.0792,
+  "delta_ci95": [
+    0.0714,
+    0.0866
+  ],
+  "delta_recent_bits": 0.0222,
+  "delta_recent_ci95": [
+    0.0153,
+    0.0289
+  ],
+  "delta_has_iv_bits": 0.0857,
+  "delta_has_iv_ci95": [
+    0.0774,
+    0.0934
+  ],
+  "delta_has_earn_bits": 0.0796,
+  "delta_has_earn_ci95": [
+    0.0719,
+    0.0871
+  ],
+  "sign_acc_model": 0.5306
+}
+[m5lin_mkt_earn] inputs: returns summary + ['mkt', 'earn_since', 'earn_due', 'has_earn']; 6,833,259 train rows, 540,004 val rows
+  epoch 1: train loss 4.9246 nats
+  epoch 2: train loss 4.7582 nats
+  epoch 3: train loss 4.7437 nats
+  epoch 4: train loss 4.7402 nats
+  epoch 5: train loss 4.7389 nats
+{
+  "split": "val",
+  "tokens_scored": 540004,
+  "aux_features": [
+    "mkt",
+    "earn_since",
+    "earn_due",
+    "has_earn"
+  ],
+  "model": "linear softmax",
+  "delta_bits": 0.0643,
+  "delta_ci95": [
+    0.0574,
+    0.0711
+  ],
+  "delta_recent_bits": 0.0073,
+  "delta_recent_ci95": [
+    0.001,
+    0.0135
+  ],
+  "delta_has_iv_bits": 0.0658,
+  "delta_has_iv_ci95": [
+    0.0588,
+    0.0726
+  ],
+  "delta_has_earn_bits": 0.0654,
+  "delta_has_earn_ci95": [
+    0.0583,
+    0.0723
+  ],
+  "sign_acc_model": 0.527
+}
+[m5lin_mkt_iv_earn] inputs: returns summary + ['mkt', 'iv_rv', 'iv_term', 'iv_chg', 'has_iv', 'earn_since', 'earn_due', 'has_earn']; 6,833,259 train rows, 540,004 val rows
+  epoch 1: train loss 4.9066 nats
+  epoch 2: train loss 4.7540 nats
+  epoch 3: train loss 4.7406 nats
+  epoch 4: train loss 4.7374 nats
+  epoch 5: train loss 4.7362 nats
+{
+  "split": "val",
+  "tokens_scored": 540004,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn"
+  ],
+  "model": "linear softmax",
+  "delta_bits": 0.0817,
+  "delta_ci95": [
+    0.0733,
+    0.0897
+  ],
+  "delta_recent_bits": 0.0248,
+  "delta_recent_ci95": [
+    0.017,
+    0.0321
+  ],
+  "delta_has_iv_bits": 0.0874,
+  "delta_has_iv_ci95": [
+    0.0783,
+    0.0956
+  ],
+  "delta_has_earn_bits": 0.0828,
+  "delta_has_earn_ci95": [
+    0.0743,
+    0.0909
+  ],
+  "sign_acc_model": 0.5288
+}
+[m5lin_mkt_iv_earn_fshuf] inputs: returns summary + ['mkt', 'iv_rv', 'iv_term', 'iv_chg', 'has_iv', 'earn_since', 'earn_due', 'has_earn']; 6,833,259 train rows, 540,004 val rows
+  epoch 1: train loss 4.9137 nats
+  epoch 2: train loss 4.7613 nats
+  epoch 3: train loss 4.7485 nats
+  epoch 4: train loss 4.7454 nats
+  epoch 5: train loss 4.7443 nats
+{
+  "split": "val",
+  "tokens_scored": 540004,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn"
+  ],
+  "model": "linear softmax",
+  "delta_bits": 0.0575,
+  "delta_ci95": [
+    0.0522,
+    0.0624
+  ],
+  "delta_recent_bits": 0.0005,
+  "delta_recent_ci95": [
+    -0.0039,
+    0.0046
+  ],
+  "delta_has_iv_bits": 0.0588,
+  "delta_has_iv_ci95": [
+    0.0537,
+    0.0638
+  ],
+  "delta_has_earn_bits": 0.0578,
+  "delta_has_earn_ci95": [
+    0.0526,
+    0.0627
+  ],
+  "sign_acc_model": 0.532
+}
+[m5lin_oracle] inputs: returns summary + ['mkt', 'iv_rv', 'iv_term', 'iv_chg', 'has_iv', 'earn_since', 'earn_due', 'has_earn', 'earn_next']; 6,833,259 train rows, 540,004 val rows
+  epoch 1: train loss 4.9002 nats
+  epoch 2: train loss 4.7514 nats
+  epoch 3: train loss 4.7372 nats
+  epoch 4: train loss 4.7339 nats
+  epoch 5: train loss 4.7327 nats
+{
+  "split": "val",
+  "tokens_scored": 540004,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn",
+    "earn_next"
+  ],
+  "model": "linear softmax",
+  "delta_bits": 0.0921,
+  "delta_ci95": [
+    0.0832,
+    0.1002
+  ],
+  "delta_recent_bits": 0.0351,
+  "delta_recent_ci95": [
+    0.0272,
+    0.0425
+  ],
+  "delta_has_iv_bits": 0.0978,
+  "delta_has_iv_ci95": [
+    0.0885,
+    0.1061
+  ],
+  "delta_has_earn_bits": 0.0933,
+  "delta_has_earn_ci95": [
+    0.0844,
+    0.1015
+  ],
+  "sign_acc_model": 0.5297
+}

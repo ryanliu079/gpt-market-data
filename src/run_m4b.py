@@ -1,4 +1,4 @@
-"""Run the M4b grid: returns only vs added market inputs, over seeds, plus the
+"""Run the M4b or M5 grid: returns only vs added market inputs, over seeds, plus the
 shuffled-feature control. Each run is trained, evaluated and logged like
 run_experiment.py (results/runs/<name>/, one line in results/runs.jsonl).
 
@@ -38,6 +38,21 @@ ARMS = {
     "mkt_mom_fshuf": ("mkt,mom", "aux_fshuf0"),
 }
 
+# M5 stage 1 (--set m5): build both datasets first with
+#   aux_features.py --groups mkt iv earn oracle --name m5 [--shuffle-seed 0]
+IV = "iv_rv,iv_term,iv_chg,has_iv"
+EARN = "earn_since,earn_due,has_earn"
+M5_ARMS = {
+    "none": ("", "m5"),
+    "mkt": ("mkt", "m5"),
+    "mkt_iv": (f"mkt,{IV}", "m5"),
+    "mkt_earn": (f"mkt,{EARN}", "m5"),
+    "mkt_iv_earn": (f"mkt,{IV},{EARN}", "m5"),
+    "mkt_iv_earn_fshuf": (f"mkt,{IV},{EARN}", "m5_fshuf0"),
+    "oracle": (f"mkt,{IV},{EARN},earn_next", "m5"),  # ceiling only: uses actual report dates
+}
+SETS = {"m4b": ARMS, "m5": M5_ARMS}
+
 
 def git_commit() -> str:
     h = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -53,7 +68,7 @@ def run_one(name, tokens, feats, suffix, config, overrides, device):
     out_dir = f"out/{name}"
     cmd = [sys.executable, str(SRC / "train_aux.py"), config, f"--out_dir={out_dir}",
            f"--dataset={dataset}", f"--aux_features={feats}", f"--device={device}", *overrides]
-    record = {"name": name, "milestone": "M4b", "started": dt.datetime.now().isoformat(timespec="seconds"),
+    record = {"name": name, "milestone": name.split("_")[0].upper(), "started": dt.datetime.now().isoformat(timespec="seconds"),
               "commit": git_commit(), "config": config, "tokens": dataset, "aux_features": feats,
               "overrides": overrides, "status": "failed"}
     curve, tail, t0 = [], [], time.time()
@@ -95,21 +110,25 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--tokens", default="sp500_v256")
     p.add_argument("--config", default="config/sp500_v256.py")
-    p.add_argument("--arms", default=",".join(ARMS))
+    p.add_argument("--set", choices=list(SETS), default="m4b")
+    p.add_argument("--arms", default=None, help="default: every arm of the set")
     p.add_argument("--seeds", default="1,2,1337")
     p.add_argument("--device", default="mps")
-    p.add_argument("--prefix", default="m4b")
+    p.add_argument("--prefix", default=None, help="default: the set name")
     p.add_argument("--skip-done", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("overrides", nargs="*", help="passed to train_aux.py (put them after --)")
     a = p.parse_args()
+    arms = SETS[a.set]
+    a.arms = a.arms or ",".join(arms)
+    a.prefix = a.prefix or a.set
 
-    for suffix in sorted({ARMS[arm][1] for arm in a.arms.split(",")}):
+    for suffix in sorted({arms[arm][1] for arm in a.arms.split(",")}):
         if not (ROOT / "data" / f"{a.tokens}_{suffix}" / "meta.pkl").exists():
             sys.exit(f"Missing data/{a.tokens}_{suffix}: run src/aux_features.py first.")
     for seed in a.seeds.split(","):
         for arm in a.arms.split(","):
-            feats, suffix = ARMS[arm]
+            feats, suffix = arms[arm]
             name = f"{a.prefix}_{arm}_s{seed}"
             if a.skip_done and (ROOT / "out" / name / "ckpt.pt").exists():
                 continue
