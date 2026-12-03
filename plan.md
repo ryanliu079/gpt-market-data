@@ -12,7 +12,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
 | M2 | Tokeniser is correct | Week 2 | Done |
 | M3 | End-to-end pipeline on ETFs | Week 2 | Done |
 | M4 | Full universe and headline result | Week 3 | Done |
-| M4b | Market inputs (side quest of M4) | With M4 | |
+| M4b | Market inputs (side quest of M4) | With M4 | Done |
 | M5 | Combining signals and their weights | After M4 | |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | |
 | M7 | Scaling, calibration, generation, attention | Week 5 | |
@@ -147,7 +147,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
   of 1994 or later (extra survivorship). 143 one-day moves beyond ±0.7 log
   (111 down) are unchecked; some rises may be unadjusted corporate actions.
 
-### M4b — Market inputs (side quest of M4)
+### M4b — Market inputs (side quest of M4) (done)
 
 - **Goal:** a quick first check of whether anything beyond a stock's own past
   returns helps, using only data already pulled. Runs alongside or straight after
@@ -160,6 +160,35 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
 - **Done when:** Δ for returns only vs returns plus each input, over a few seeds
   with intervals, and shuffling an added input across dates removes its gain. A
   null result is recorded as a result.
+- **Built:** `src/aux_features.py` (features and the shuffled control),
+  `src/model_aux.py` (GPT plus a zero-initialised projection of the features
+  onto the token embedding), `src/train_aux.py`, `src/evaluate_aux.py`,
+  `src/run_m4b.py`; `train.py`, `model.py` and `evaluate.py` are unchanged.
+  Market return is the mean vol-scaled return z across stocks trading on day *t*;
+  momentum is mean z over days *t*−251 to *t*−21. Both are standardised on train.
+- **Result** (M4 config and data, validation 2019–21, 540,004 tokens; mean over
+  seeds 1, 2, 1337; bits/token; gain is paired by seed against returns only):
+
+  | Inputs | Δ vs all-train histogram | Seed s.d. | Gain over returns only | Δ vs 2005+ histogram |
+  |---|---|---|---|---|
+  | Returns only | 0.0879 | 0.0021 | — | 0.0309 |
+  | + market return | 0.0997 | 0.0005 | **+0.0118** (0.0099 to 0.0137) | 0.0428 |
+  | + momentum | 0.0864 | 0.0009 | −0.0015 (−0.0037 to 0.0003) | 0.0295 |
+  | + both | 0.1003 | 0.0018 | +0.0125 (0.0087 to 0.0153) | 0.0434 |
+  | + both, shuffled across dates | 0.0888 | 0.0004 | +0.0009 (−0.0010 to 0.0029) | 0.0319 |
+
+  - **Market return helps:** +0.012 bits/token, about 6 times the seed s.d., and
+    the gain is in every seed. Against the stricter 2005+ baseline it lifts Δ by
+    about 40% (0.031 → 0.043).
+  - **Momentum does not:** the model already sees about a year of the stock's own
+    returns in its 256-token context, which covers 12-1 momentum.
+  - **The control works:** shuffling the inputs across dates removes the gain.
+  - **Spread, not direction:** sign accuracy is unchanged (53.1% vs 53.2% for the
+    majority guess), so the gain is in predicting the size of the next move.
+  - The returns-only arm reproduces M4 (0.0879 vs 0.0866 mean) through separate
+    training code.
+  - Best validation loss is at step 2,500–3,000 in every run, so these models
+    are still undertrained, as in M4.
 
 ### M5 — Combining signals and their weights
 
