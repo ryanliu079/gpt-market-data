@@ -1,7 +1,7 @@
 # Plan: a GPT trained on market data
 
 Milestones for the project described in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
-Each milestone has a pass/fail test. Status last updated 2026-12-02.
+Each milestone has a pass/fail test. Status last updated 2026-12-04.
 
 ## Status
 
@@ -13,7 +13,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
 | M3 | End-to-end pipeline on ETFs | Week 2 | Done |
 | M4 | Full universe and headline result | Week 3 | Done |
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
-| M5 | Combining signals and their weights | After M4 | |
+| M5 | Combining signals and their weights | After M4 | Stage 1 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | |
 | M7 | Scaling, calibration, generation, attention | Week 5 | |
 | M8 | Final numbers and write-up | Week 6 | |
@@ -269,7 +269,44 @@ Each milestone has a pass/fail test. Status last updated 2026-12-02.
     The linear model cannot use market return (+0.0004), while the GPT gained
     +0.012 from it in M4b: what matters is the size of yesterday's market move,
     which a linear function of the signed return cannot express.
-  - GPT grid (7 arms × 3 seeds) running; results to follow.
+  - **GPT results** (2026-12-04; validation, 3 seeds, 3,000 steps each, about
+    10 minutes a run on MPS; gain is paired by seed against returns only, with the
+    seed range in brackets):
+
+    | Inputs | GPT Δ (s.d.) | Gain over returns only | Δ, 2005+ baseline | Linear Δ |
+    |---|---|---|---|---|
+    | Returns only | 0.0879 (0.0021) | — | 0.0309 | 0.0559 |
+    | + market return | 0.0997 (0.0005) | +0.0118 [+0.010, +0.014] | 0.0428 | 0.0563 |
+    | + market, implied volatility | 0.1161 (0.0010) | +0.0282 [+0.026, +0.030] | 0.0591 | 0.0792 |
+    | + market, earnings timing | 0.1067 (0.0018) | +0.0189 [+0.016, +0.021] | 0.0498 | 0.0643 |
+    | + market, implied volatility, earnings | **0.1197** (0.0008) | **+0.0319** [+0.030, +0.033] | 0.0628 | 0.0817 |
+    | same, shuffled across dates | 0.0884 (0.0007) | +0.0005 [−0.001, +0.003] | 0.0315 | 0.0575 |
+    | Oracle (actual earnings dates; ceiling) | 0.1309 (0.0005) | +0.0430 [+0.042, +0.045] | 0.0740 | 0.0921 |
+
+    - Each input passes the removal test: dropping implied volatility from the full
+      set loses 0.013 bits, dropping earnings timing loses 0.004, against a seed
+      spread of about 0.001. Shuffling removes the whole gain.
+    - Best single-seed interval (seed 1, full set): Δ 0.119 [0.110, 0.129], against
+      0.086 [0.081, 0.090] for returns only, so the intervals do not overlap.
+    - Spread, not direction, as expected: sign accuracy stays at 0.530–0.532 in
+      every arm (always guessing "up" gets 0.532). In the linear model the implied
+      volatility gain splits into −0.001 bits of direction and +0.030 of size.
+    - The GPT beats the linear model by about 0.03–0.04 bits in every arm, mostly
+      because it reads more from the past returns. The extra inputs add about as
+      much to either model (+0.032 GPT, +0.026 linear), so the transformer's edge
+      is in the returns, not in weighing the new inputs. Implied volatility adds
+      less on top of market return in the GPT (+0.016) than in the linear model
+      (+0.023), likely because the GPT already estimates volatility from context.
+    - Scheduled earnings dates would be worth about 0.011 bits more (oracle minus
+      the leak-free full set). Worth finding a source of scheduled dates, if one exists.
+    - Limits: implied volatility covers only still-listed stocks from 2006 (22% of
+      train tokens, 83% of validation), so the gain is measured on a universe with
+      survivorship in it. Models are still undertrained (best validation at
+      2,500–3,000 steps of 3,000).
+  - **Stage 1 verdict:** implied volatility and earnings timing both help, by
+    0.032 bits together on top of market return, and the gain is in the spread
+    only. Next: decide whether to pull news counts (the deferred stage 1 input), or
+    go to stage 2 (one-month target).
 
 ### M6 — Tokeniser sweep: bins, quantiles, clipping
 

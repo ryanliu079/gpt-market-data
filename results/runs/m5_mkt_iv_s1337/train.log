@@ -1,0 +1,68 @@
+Overriding config with config/sp500_v256.py:
+# M4 headline run: the brief's starting model on S&P 500 (past and present) tokens.
+# The checkpoint kept is the one with the best validation loss.
+
+out_dir = 'out/sp500_v256'
+dataset = 'sp500_v256'
+
+eval_interval = 250
+eval_iters = 100
+log_interval = 250
+always_save_checkpoint = False
+wandb_log = False
+
+gradient_accumulation_steps = 1
+batch_size = 128
+block_size = 256
+
+n_layer = 4
+n_head = 4
+n_embd = 128
+dropout = 0.1
+
+learning_rate = 1e-3
+max_iters = 3000
+lr_decay_iters = 3000
+min_lr = 1e-4
+beta2 = 0.99
+warmup_iters = 100
+
+device = 'mps'
+dtype = 'float32'
+compile = False
+
+Overriding: out_dir = out/m5_mkt_iv_s1337
+Overriding: dataset = sp500_v256_m5
+Overriding: aux_features = mkt,iv_rv,iv_term,iv_chg,has_iv
+Overriding: device = mps
+Overriding: seed = 1337
+aux features: ['mkt', 'iv_rv', 'iv_term', 'iv_chg', 'has_iv']
+number of parameters: 0.82M
+num decayed parameter tensors: 19, with 852,608 parameters
+num non-decayed parameter tensors: 9, with 1,152 parameters
+using fused AdamW: False
+step 0: train loss 5.5445, val loss 5.5690
+iter 0: loss 5.5416, 6s
+step 250: train loss 4.5674, val loss 4.8421
+iter 250: loss 4.5144, 53s
+step 500: train loss 4.4419, val loss 4.8357
+iter 500: loss 4.5620, 100s
+step 750: train loss 4.3921, val loss 4.8291
+iter 750: loss 4.3778, 146s
+step 1000: train loss 4.3607, val loss 4.8226
+iter 1000: loss 4.3807, 193s
+step 1250: train loss 4.3325, val loss 4.8195
+iter 1250: loss 4.4389, 240s
+step 1500: train loss 4.3263, val loss 4.8194
+iter 1500: loss 4.2668, 287s
+step 1750: train loss 4.3096, val loss 4.8182
+iter 1750: loss 4.3810, 334s
+step 2000: train loss 4.3028, val loss 4.8198
+iter 2000: loss 4.3361, 381s
+step 2250: train loss 4.2772, val loss 4.8166
+iter 2250: loss 4.3168, 428s
+step 2500: train loss 4.2934, val loss 4.8157
+iter 2500: loss 4.3655, 475s
+step 2750: train loss 4.2868, val loss 4.8148
+iter 2750: loss 4.2137, 521s
+step 3000: train loss 4.2845, val loss 4.8142

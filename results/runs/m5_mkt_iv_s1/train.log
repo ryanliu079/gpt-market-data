@@ -1,0 +1,68 @@
+Overriding config with config/sp500_v256.py:
+# M4 headline run: the brief's starting model on S&P 500 (past and present) tokens.
+# The checkpoint kept is the one with the best validation loss.
+
+out_dir = 'out/sp500_v256'
+dataset = 'sp500_v256'
+
+eval_interval = 250
+eval_iters = 100
+log_interval = 250
+always_save_checkpoint = False
+wandb_log = False
+
+gradient_accumulation_steps = 1
+batch_size = 128
+block_size = 256
+
+n_layer = 4
+n_head = 4
+n_embd = 128
+dropout = 0.1
+
+learning_rate = 1e-3
+max_iters = 3000
+lr_decay_iters = 3000
+min_lr = 1e-4
+beta2 = 0.99
+warmup_iters = 100
+
+device = 'mps'
+dtype = 'float32'
+compile = False
+
+Overriding: out_dir = out/m5_mkt_iv_s1
+Overriding: dataset = sp500_v256_m5
+Overriding: aux_features = mkt,iv_rv,iv_term,iv_chg,has_iv
+Overriding: device = mps
+Overriding: seed = 1
+aux features: ['mkt', 'iv_rv', 'iv_term', 'iv_chg', 'has_iv']
+number of parameters: 0.82M
+num decayed parameter tensors: 19, with 852,608 parameters
+num non-decayed parameter tensors: 9, with 1,152 parameters
+using fused AdamW: False
+step 0: train loss 5.5408, val loss 5.5693
+iter 0: loss 5.5369, 7s
+step 250: train loss 4.5583, val loss 4.8416
+iter 250: loss 4.6078, 53s
+step 500: train loss 4.4286, val loss 4.8370
+iter 500: loss 4.4250, 102s
+step 750: train loss 4.3723, val loss 4.8239
+iter 750: loss 4.4088, 150s
+step 1000: train loss 4.3487, val loss 4.8221
+iter 1000: loss 4.4035, 198s
+step 1250: train loss 4.3385, val loss 4.8213
+iter 1250: loss 4.3051, 246s
+step 1500: train loss 4.3133, val loss 4.8189
+iter 1500: loss 4.3608, 294s
+step 1750: train loss 4.3073, val loss 4.8175
+iter 1750: loss 4.3020, 342s
+step 2000: train loss 4.2969, val loss 4.8169
+iter 2000: loss 4.3756, 388s
+step 2250: train loss 4.3120, val loss 4.8170
+iter 2250: loss 4.3263, 436s
+step 2500: train loss 4.2820, val loss 4.8184
+iter 2500: loss 4.4000, 484s
+step 2750: train loss 4.2849, val loss 4.8159
+iter 2750: loss 4.3356, 535s
+step 3000: train loss 4.2888, val loss 4.8138
