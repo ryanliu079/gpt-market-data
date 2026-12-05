@@ -130,7 +130,7 @@ Talk theme: *from the Boltzmann distribution to attention: why LLMs need a tempe
 ## 9. Suggested repo layout
 
 ```
-llm-market-data/
+gpt-market-data/
 ├── PROJECT_BRIEF.md
 ├── data/            # raw + tokenised (gitignored)
 ├── src/
