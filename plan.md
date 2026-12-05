@@ -14,13 +14,8 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 | M4 | Full universe and headline result | Week 3 | Done |
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
-<<<<<<< HEAD
-| M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Running |
-| M7 | Scaling, calibration, generation, attention | Week 5 | Reversal probe and M5 IC re-score done |
-=======
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Done |
-| M7 | Scaling, calibration, generation, attention | Week 5 | |
->>>>>>> origin/main
+| M7 | Scaling, calibration, generation, attention | Week 5 | Reversal probe and M5 IC re-score done |
 | M8 | Final numbers and write-up | Week 6 | |
 | M9 | Path B (optional) | If time | |
 
