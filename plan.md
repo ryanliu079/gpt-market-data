@@ -14,7 +14,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 | M4 | Full universe and headline result | Week 3 | Done |
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
-| M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Running |
+| M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Done |
 | M7 | Scaling, calibration, generation, attention | Week 5 | |
 | M8 | Final numbers and write-up | Week 6 | |
 | M9 | Path B (optional) | If time | |
@@ -455,6 +455,37 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   of every tokeniser. The density metric is the common unit that answers "which
   tokeniser gives the best model of returns"; Δ and the time gain answer "how
   much does the model learn beyond the histogram at this resolution".
+- **Results (3 seeds each; shuffled control seed 1337; 528,186 rows for bits per return).**
+
+  | Tokeniser | Δ vs own histogram (sd) | Δ shuffled | Time gain [95%] | Bits/return, model | vs M4 [95%] | Bits/return, histogram |
+  |---|---|---|---|---|---|---|
+  | V=64 | 0.054 (0.001) | 0.018 | +0.035 [+0.029, +0.041] | 1.9033 | −0.0027 [−0.0046, −0.0008] | 1.960 |
+  | V=256, ±4 (M4) | 0.087 (0.002) | 0.051 | +0.037 [+0.032, +0.042] | 1.9060 | — | 2.002 |
+  | V=1024 | 0.114 (0.001) | 0.072 | +0.040 [+0.035, +0.045] | 1.9076 | +0.0015 [−0.0007, +0.0039] | 2.036 |
+  | V=256 quantile | 0.095 (0.001) | 0.057 | +0.037 [+0.033, +0.041] | 1.9058 | −0.0002 [−0.0016, +0.0013] | 2.012 |
+  | V=256, ±3 | 0.092 (0.002) | 0.057 | +0.035 [+0.030, +0.040] | 1.9080 | +0.0020 [+0.0008, +0.0030] | 2.011 |
+  | V=256, ±6 | 0.078 (0.001) | 0.040 | +0.039 [+0.034, +0.044] | 1.9044 | −0.0016 [−0.0025, −0.0008] | 1.989 |
+
+  "vs M4" is paired by row with dates resampled, after averaging the 3 seeds;
+  it leaves out seed noise (sd of one run's bits per return 0.001–0.002).
+  Sign accuracy is 0.530–0.533 everywhere, against 0.532 for always guessing up.
+- **Verdict.**
+  - Δ against the tokeniser's own histogram is mostly a property of the
+    tokeniser: it doubles from V=64 to V=1024 (0.054 → 0.114) while the model
+    of returns barely moves. Finer bins make the train histogram a worse fit to
+    validation (2.036 bits per return at V=1024, 1.960 at V=64), and Δ is
+    measured against that. A Δ is only meaningful with its tokeniser named.
+  - The time gain, what the model learns from the order of returns, is
+    0.035–0.040 bits for every tokeniser, with overlapping intervals.
+  - The shuffled control's gain is what moves with resolution (0.018 at V=64,
+    0.072 at V=1024): the in-context "bag of samples" learning reads fine
+    texture of the histogram that coarse bins blur away.
+  - As a model of returns, every tokeniser is within 0.003 bits per return of
+    every other. Coarser bins and the wider clip are a little better, the
+    narrower clip and V=1024 a little worse, all at about the size of seed
+    noise. Quantile bins change nothing.
+  - **Choice for M7:** keep V=256, clip ±4. No variant beats it by more than
+    seed noise, and keeping it leaves every M4 and M5 number comparable.
 
 ### M7 — Scaling, calibration, generation, attention
 
