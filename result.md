@@ -139,7 +139,8 @@ monthly return, which is mostly the market's move, they added nothing. Against
 a market-relative target, only short interest cleared zero (+0.0026 bits,
 interval +0.0005 to +0.0056, one of five inputs tested), and its gain is spread
 again: days to cover tracks how large the stock's relative move will be, not
-its sign. The direction effects are visible in the raw data but tiny: on train,
+its sign. In the GPT it did not survive: adding it changed Δ by −0.001 (seed
+range −0.004 to +0.001). The direction effects are visible in the raw data but tiny: on train,
 stocks in the top fifth of 63-day revisions beat the bottom fifth by about 0.05
 standard deviations of the monthly relative move, and on validation by about
 zero. A mean shift that small is worth well under 0.001 bits, so a bits-per-token

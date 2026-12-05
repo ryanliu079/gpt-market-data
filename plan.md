@@ -415,8 +415,18 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
       hundredths of a standard deviation is worth well under 0.001 bits, so Δ in
       bits cannot see effects of the size the literature reports. They would
       need a ranking measure (rank correlation of forecast mean with outcome).
-    - GPT check queued: stage 1 set with and without short interest on the
-      relative target, 3 seeds each (`run_m4b.py --set m5s2x --arms s1,s1_short`).
+    - GPT check (`run_m4b.py --set m5s2x --arms s1,s1_short`, 3 seeds): stage 1
+      set Δ 0.095 (s.d. 0.002; linear 0.053); adding short interest changes it by
+      −0.001 (seed range −0.004 to +0.001). The borderline linear gain does not
+      carry over. Sign accuracy 0.505–0.513, against 0.504 for always guessing up.
+  - **Stage 2 verdict:** on a one-month horizon, as on a one-day one, what helps
+    is information about the size of the move (implied volatility, and the
+    stock's own volatility regime read from context). Estimate revisions,
+    earnings surprises, short interest and fundamentals add nothing measurable,
+    on the raw or the market-relative target, in either model. Their documented
+    direction effects are too small to register in bits per token. M5 is done;
+    next is M6 (tokeniser sweep). If the slow signals are revisited, score them
+    with a ranking measure rather than Δ.
 
 ### M6 — Tokeniser sweep: bins, quantiles, clipping
 
