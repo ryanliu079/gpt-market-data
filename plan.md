@@ -14,7 +14,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 | M4 | Full universe and headline result | Week 3 | Done |
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
-| M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | |
+| M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Running |
 | M7 | Scaling, calibration, generation, attention | Week 5 | |
 | M8 | Final numbers and write-up | Week 6 | |
 | M9 | Path B (optional) | If time | |
@@ -440,6 +440,21 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   common units (Δ against each tokeniser's own baseline, or log-likelihood per
   return), with the shuffled control run for each tokeniser.
 - **Stretch:** patching and digits-as-text, which need model changes beyond vocab size.
+- **Build (2026-12-05).** `src/m6_tokenisers.py` re-bins the M4 z values, so
+  each variant changes one thing from M4 (V=256, clip ±4, equal width):
+  V=64, V=1024, quantile bins, clip ±3, clip ±6. Quantile bins put 128 bins on
+  each side of zero, with edges at quantiles of train z inside the clip, so
+  token ≥ V/2 still means an up move and unchanged closes still share one bin.
+  The shuffled controls reuse the M4 permutation exactly. `src/run_m6.py` trains
+  3 seeds per variant plus one shuffled control (seed 1337), with the M4 model
+  and config, and rescores the M4 checkpoints for the V=256 row.
+- **Metrics.** Δ against each tokeniser's own train histogram; the time gain
+  Δ(real) − Δ(shuffled), paired by row with dates resampled; and bits per
+  return as a density in z units (−log₂ p(bin) + log₂ width), on the same rows
+  for every variant: z ≠ 0 and |z| < 2.977, which is inside the interior bins
+  of every tokeniser. The density metric is the common unit that answers "which
+  tokeniser gives the best model of returns"; Δ and the time gain answer "how
+  much does the model learn beyond the histogram at this resolution".
 
 ### M7 — Scaling, calibration, generation, attention
 
