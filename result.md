@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # Results so far (M0–M5, M7 direction probes)
+=======
+# Results so far (M0–M6)
+>>>>>>> origin/main
 
 Last updated 2026-12-05. All numbers are from the validation period (2019–21).
 The test period (2022 onward) has not been touched.
@@ -197,6 +201,7 @@ about the same amount to both. On the monthly target the GPT gets 0.034 bits
 from returns alone where the linear model gets 0.007: 256 days of context tell
 it the stock's volatility regime.
 
+<<<<<<< HEAD
 ## Direction: the model learned reversal unprompted (M7 probe)
 
 Bits per token cannot see direction: a forecast whose ranking of stocks
@@ -245,6 +250,43 @@ one-month ICs are contaminated by survivorship (inputs that exist only for
 stocks still listed today tell the model who survived; the shuffled arm scores
 highest), so only the next-day numbers should be trusted. A sector-relative
 version of reversal was also tested and is no better than plain reversal.
+=======
+## Tokeniser sweep (M6)
+
+Five tokenisers, each changing one thing from M4 (256 equal-width bins, clip ±4):
+64 or 1,024 bins, quantile bins (edges fitted on train), clip ±3 or ±6. Same
+model, 3 seeds each, plus a shuffled-in-time control for each. Bits per token
+are not comparable across bin counts, so the common unit is bits per return:
+the model's probability for the bin divided by the bin's width, a density in
+volatility-scaled units. It is scored on the same 528,186 validation returns for
+every tokeniser (all except unchanged closes and the 2% beyond ±2.98).
+
+| Tokeniser | Δ vs own histogram | Time gain | Bits per return (lower is better) |
+|---|---|---|---|
+| 64 bins | 0.054 | +0.035 | 1.903 |
+| **256 bins, ±4 (M4)** | **0.087** | **+0.037** | **1.906** |
+| 1,024 bins | 0.114 | +0.040 | 1.908 |
+| 256 quantile bins | 0.095 | +0.037 | 1.906 |
+| clip ±3 | 0.092 | +0.035 | 1.908 |
+| clip ±6 | 0.078 | +0.039 | 1.904 |
+
+**9. Δ depends on the tokeniser far more than the model does.** Going from 64
+to 1,024 bins doubles Δ, from 0.054 to 0.114 bits, yet the model of returns is
+the same to within 0.005 bits per return. Most of the rise comes from the
+baseline: a histogram with 1,024 bins, fitted on 1981–2018, is a worse
+description of 2019–21 returns. A Δ means nothing without its tokeniser.
+
+**10. What the model learns from time order does not depend on the tokeniser.**
+The gain over the shuffled control is 0.035–0.040 bits for every variant, with
+overlapping intervals. The control is what changes: reading the context as a
+bag of samples is worth 0.018 bits at 64 bins and 0.072 at 1,024, because finer
+bins expose more of each stock's histogram texture.
+
+**11. The M4 tokeniser stays.** No variant beats it by more than seed noise
+(0.001–0.002 bits per return per run). Coarser bins and a wider clip are a
+shade better, a narrower clip and 1,024 bins a shade worse, and quantile bins
+make no difference.
+>>>>>>> origin/main
 
 ## What this does not show
 
@@ -291,4 +333,5 @@ version of reversal was also tested and is no better than plain reversal.
 - Every run, including the ETF and control runs: `results/runs.jsonl`
 - Per-run training log and loss curve: `results/runs/<name>/`
 - Token histogram for the ETF set: `results/tokeniser/etf_v256_hist.png`
-- Milestones and status, with every M4b and M5 table: `plan.md`
+- M6 per-run metrics and tables: `results/m6/`
+- Milestones and status, with every M4b, M5 and M6 table: `plan.md`

@@ -1,0 +1,7 @@
+bits per return (lower better); diff vs v256, seed-averaged, paired by row, 95% over dates
+v256     mean 1.9060  seed sd 0.0014  diff +0.0000 [+0.0000, +0.0000]
+v64      mean 1.9033  seed sd 0.0010  diff -0.0027 [-0.0046, -0.0008]
+v1024    mean 1.9076  seed sd 0.0022  diff +0.0015 [-0.0007, +0.0039]
+v256q    mean 1.9058  seed sd 0.0019  diff -0.0002 [-0.0016, +0.0013]
+v256c3   mean 1.9080  seed sd 0.0022  diff +0.0020 [+0.0008, +0.0030]
+v256c6   mean 1.9044  seed sd 0.0009  diff -0.0016 [-0.0025, -0.0008]

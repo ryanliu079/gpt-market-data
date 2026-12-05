@@ -1,0 +1,19 @@
+{
+ "variant": "sp500_v256q",
+ "tokens": "sp500_v256q_shuf0",
+ "tokens_scored": 540004,
+ "H0_bits": 8.0294,
+ "H_model_bits": 7.9725,
+ "delta_bits": 0.0569,
+ "delta_ci95": [
+  0.0559,
+  0.0579
+ ],
+ "nll_z_model": 1.9466,
+ "nll_z_hist": 2.0117,
+ "nll_z_rows": 528185,
+ "nll_z_bound": 2.9766,
+ "sign_acc_model": 0.532,
+ "sign_acc_majority": 0.532,
+ "ckpt_iter": 2500
+}

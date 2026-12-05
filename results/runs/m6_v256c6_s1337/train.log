@@ -1,0 +1,82 @@
+/Users/ryanliu/Programming/mini_LLM/src/train.py:206: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=(dtype == 'float16'))
+Overriding config with config/sp500_v256.py:
+# M4 headline run: the brief's starting model on S&P 500 (past and present) tokens.
+# The checkpoint kept is the one with the best validation loss.
+
+out_dir = 'out/sp500_v256'
+dataset = 'sp500_v256'
+
+eval_interval = 250
+eval_iters = 100
+log_interval = 250
+always_save_checkpoint = False
+wandb_log = False
+
+gradient_accumulation_steps = 1
+batch_size = 128
+block_size = 256
+
+n_layer = 4
+n_head = 4
+n_embd = 128
+dropout = 0.1
+
+learning_rate = 1e-3
+max_iters = 3000
+lr_decay_iters = 3000
+min_lr = 1e-4
+beta2 = 0.99
+warmup_iters = 100
+
+device = 'mps'
+dtype = 'float32'
+compile = False
+
+Overriding: out_dir = out/m6_v256c6_s1337
+Overriding: dataset = sp500_v256c6
+Overriding: seed = 1337
+Overriding: device = mps
+tokens per iteration will be: 32,768
+found vocab_size = 256 (inside data/sp500_v256c6/meta.pkl)
+Initializing a new model from scratch
+number of parameters: 0.82M
+num decayed parameter tensors: 18, with 851,968 parameters
+num non-decayed parameter tensors: 9, with 1,152 parameters
+using fused AdamW: False
+step 0: train loss 5.5402, val loss 5.5666
+iter 0: loss 5.5455, time 5670.94ms, mfu -100.00%
+step 250: train loss 4.2739, val loss 4.4816
+saving checkpoint to out/m6_v256c6_s1337
+iter 250: loss 4.2306, time 5142.92ms, mfu 0.01%
+step 500: train loss 4.1696, val loss 4.4782
+saving checkpoint to out/m6_v256c6_s1337
+iter 500: loss 4.2398, time 5222.99ms, mfu 0.01%
+step 750: train loss 4.1181, val loss 4.4719
+saving checkpoint to out/m6_v256c6_s1337
+iter 750: loss 4.1349, time 5226.59ms, mfu 0.01%
+step 1000: train loss 4.0831, val loss 4.4702
+saving checkpoint to out/m6_v256c6_s1337
+iter 1000: loss 4.0950, time 5277.92ms, mfu 0.01%
+step 1250: train loss 4.0829, val loss 4.4663
+saving checkpoint to out/m6_v256c6_s1337
+iter 1250: loss 4.0819, time 5701.58ms, mfu 0.01%
+step 1500: train loss 4.0495, val loss 4.4649
+saving checkpoint to out/m6_v256c6_s1337
+iter 1500: loss 4.0927, time 5731.38ms, mfu 0.01%
+step 1750: train loss 4.0548, val loss 4.4599
+saving checkpoint to out/m6_v256c6_s1337
+iter 1750: loss 3.9915, time 5539.61ms, mfu 0.01%
+step 2000: train loss 4.0455, val loss 4.4601
+iter 2000: loss 4.0273, time 5709.37ms, mfu 0.01%
+step 2250: train loss 4.0375, val loss 4.4596
+saving checkpoint to out/m6_v256c6_s1337
+iter 2250: loss 4.0793, time 5346.32ms, mfu 0.01%
+step 2500: train loss 4.0391, val loss 4.4584
+saving checkpoint to out/m6_v256c6_s1337
+iter 2500: loss 4.0776, time 5401.92ms, mfu 0.01%
+step 2750: train loss 4.0266, val loss 4.4575
+saving checkpoint to out/m6_v256c6_s1337
+iter 2750: loss 4.1559, time 5358.50ms, mfu 0.01%
+step 3000: train loss 4.0360, val loss 4.4577
+iter 3000: loss 4.0225, time 5473.63ms, mfu 0.01%
