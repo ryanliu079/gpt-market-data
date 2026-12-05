@@ -16,6 +16,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Done |
 | M7 | Scaling, calibration, generation, attention | Week 5 | Running |
+| M7b | Fix under-reaction in turbulent markets | After M7 | Planned |
 | M8 | Final numbers and write-up | Week 6 | |
 | M9 | Path B (optional) | If time | |
 
@@ -544,6 +545,47 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   - L0H0 is sharp (entropy 1.2 nats) and avoids both large moves and unchanged
     closes; it is not an attention sink (0.01% of weight on the first token).
     What it selects is open.
+
+### M7b — Fix the under-reaction in turbulent markets
+
+- **Goal:** make the predicted spread follow the market regime. M7 found that
+  tail risk is ranked correctly but compressed, and that the model under-reacts
+  in volatile periods.
+- **Diagnosis (2026-12-05, M4 model `sp500_v256_s1337`, validation).**
+  - Realised ÷ predicted variance of z (slope of realised z² on predicted
+    variance in brackets; 1 = reacts the right amount): all validation 1.04
+    (1.19); excluding Feb–May 2020 0.98 (0.92); Feb–May 2020 only 1.66 (3.44).
+    Outside the Covid crash the model is well calibrated.
+  - By market turbulence over the previous 21 days (cross-sectional mean z²,
+    known at forecast time), in fifths from calmest to most turbulent:
+    predicted variance 0.97 / 1.03 / 1.02 / 1.01 / 0.99, realised
+    0.79 / 0.94 / 0.98 / 1.15 / 1.39. The forecast is flat across the market
+    regime while reality moves by a factor of 1.8.
+  - Cause: the model sees one stock's own history, already divided by that
+    stock's EWMA volatility. Nothing tells it the whole market is calm or in
+    turmoil, so it over-predicts the spread in calm markets and under-predicts
+    it in stressed ones.
+- **Steps, cheapest first** (start after the M7 scaling grid, to keep the GPU free):
+  1. Rescore the existing market-input models (M4b `mkt`, M5 stage 1
+     `mkt_iv_earn`) with the same diagnostic. The day's market return and
+     implied volatility carry the regime; they may already fix most of it,
+     which would also explain where their +0.03 bits came from.
+  2. Add an explicit market-turbulence input: cross-sectional mean z² over the
+     past 5 and 21 days, known at the close of day t. Train through
+     `train_aux.py` with 3 seeds and a shuffled-input control, as in M5.
+  3. Post-hoc baseline: rescale the width of the predicted distribution as a
+     function of past market turbulence, fitted on two validation years and
+     tested on the third (leave one year out). If it matches retraining, the
+     simple fix is enough.
+- **Done when**, for the best fix against the M4 model:
+  - realised ÷ predicted variance is near 1 in every fifth of past market
+    turbulence (target: within 0.9–1.1);
+  - tail reliability in the most volatile decile improves (P(z < −2),
+    P(|z| > 3));
+  - Δ on the most turbulent fifth of days rises, with no loss of Δ overall;
+  - the shuffled-input control loses the improvement.
+- **Caveat:** 2019–21 contains a single crash. The leave-one-year-out fit, and
+  the test set in M8, are the checks that the fix is not tuned to March 2020.
 
 ### M8 — Final numbers and write-up
 
