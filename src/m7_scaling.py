@@ -150,21 +150,45 @@ def summary():
     if not size_pts:
         return
     size_pts.sort(), data_pts.sort()
+    from matplotlib.ticker import FuncFormatter
     h0 = next(iter(res.values()))["H0_bits"]
+    fmt = FuncFormatter(lambda v, _: f"{v / 1e6:g}M")
+    blue, orange = "#257de0", "#f47230"
     fig, ax = plt.subplots(1, 3, figsize=(15, 4.2))
     P = np.array(size_pts, dtype=float)
-    ax[0].semilogx(P[:, 0], P[:, 1], "o-", label="real order")
-    ax[0].semilogx(P[:, 0], P[:, 2], "s--", label="shuffled in time")
-    ax[0].axhline(h0, color="k", lw=0.8, ls=":", label="train histogram")
+    ax[0].semilogx(P[:, 0], P[:, 1], "o-", color=blue, lw=2, ms=7, label="real order")
+    if np.isfinite(P[:, 2]).any():
+        ax[0].semilogx(P[:, 0], P[:, 2], "s--", color=orange, lw=2, ms=7, label="shuffled in time")
+    for x, y in P[:, :2]:
+        ax[0].annotate(f"{y:.3f}", (x, y), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8)
     ax[0].set(xlabel="parameters", ylabel="validation loss (bits/token)", title="Loss vs model size")
-    ax[0].legend(fontsize=8)
-    ax[1].semilogx(P[:, 0], P[:, 3], "o-")
-    ax[1].set(xlabel="parameters", ylabel="bits/token", title="Time gain (real minus shuffled)")
+    ax[0].legend(fontsize=8, frameon=False)
+    ok = np.isfinite(P[:, 3].astype(float))
+    if ok.any():
+        ax[1].semilogx(P[ok, 0], P[ok, 3], "o-", color=blue, lw=2, ms=7)
+        ax[1].set(ylabel="bits/token")
+    else:
+        ax[1].text(0.5, 0.5, "shuffled controls still running", ha="center", va="center",
+                   transform=ax[1].transAxes, color="#666666")
+        ax[1].set_xticks([])
+        ax[1].set_yticks([])
+    ax[1].set(xlabel="parameters", title="Time gain (real minus shuffled)")
     D = np.array(data_pts, dtype=float)
-    ax[2].semilogx(D[:, 0], D[:, 1], "o-")
-    ax[2].axhline(h0, color="k", lw=0.8, ls=":")
+    ax[2].semilogx(D[:, 0], D[:, 1], "o-", color=blue, lw=2, ms=7)
+    for x, y in D:
+        ax[2].annotate(f"{y:.3f}", (x, y), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8)
     ax[2].set(xlabel="training tokens (0.82M model)", ylabel="validation loss (bits/token)", title="Loss vs data")
-    fig.suptitle("Scaling on S&P 500 daily tokens (V=256, clip 4; validation 2019–21; seed 1337)")
+    for a in ax:
+        a.xaxis.set_major_formatter(fmt)
+        a.xaxis.set_minor_formatter(FuncFormatter(lambda v, _: ""))
+        a.grid(alpha=0.25, lw=0.6)
+        for side in ("top", "right"):
+            a.spines[side].set_visible(False)
+    for a in (ax[0], ax[2]):
+        lo, hi = a.get_ylim()
+        a.set_ylim(lo, hi + 0.15 * (hi - lo))
+    fig.suptitle(f"Scaling on S&P 500 daily tokens (V=256, clip 4; validation 2019–21; seed 1337; "
+                 f"train histogram {h0:.3f} bits)")
     fig.tight_layout()
     fig.savefig(RES / "scaling.png", dpi=130)
 
