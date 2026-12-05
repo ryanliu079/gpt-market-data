@@ -1,4 +1,4 @@
-# Results so far (M0–M5, M7 reversal probe)
+# Results so far (M0–M5, M7 direction probes)
 
 Last updated 2026-12-05. All numbers are from the validation period (2019–21).
 The test period (2022 onward) has not been touched.
@@ -225,6 +225,26 @@ It is not stable across years either: the model's lean works in 2019 and
 its strongest (0.027). None of this moves sign accuracy, and part of a one-day reversal in closing
 prices is bid-ask bounce, so it says nothing about trading. Details in
 `plan.md` under M7.
+
+**10. Scored by ranking, some M5 inputs do carry direction.** M5 judged every
+input in bits and found only spread. `src/score_ic_m5.py` re-scores the same
+checkpoints and inputs by IC.
+
+| Next-day forecast (GPT, mean of 3 seeds) | IC |
+|---|---|
+| Returns only | 0.014 |
+| + market, implied volatility | 0.024 (+0.010, t 2.7) |
+| + market, earnings timing | 0.018 (+0.004, t 1.9) |
+
+Implied volatility is the best direction input so far. On their own, estimate
+revisions, return on assets and revenue growth each have an IC of about 0.01
+with tomorrow's move, in train and in validation. But adding the slow inputs to
+the GPT on the one-month target changed its IC by −0.001: the information is
+there and cross-entropy gave the model no reason to use it. One warning: the
+one-month ICs are contaminated by survivorship (inputs that exist only for
+stocks still listed today tell the model who survived; the shuffled arm scores
+highest), so only the next-day numbers should be trusted. A sector-relative
+version of reversal was also tested and is no better than plain reversal.
 
 ## What this does not show
 

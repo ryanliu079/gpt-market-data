@@ -15,7 +15,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Running |
-| M7 | Scaling, calibration, generation, attention | Week 5 | Reversal probe done |
+| M7 | Scaling, calibration, generation, attention | Week 5 | Reversal probe and M5 IC re-score done |
 | M8 | Final numbers and write-up | Week 6 | |
 | M9 | Path B (optional) | If time | |
 
@@ -557,6 +557,75 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
       move the share of correctly called days.
     - Part of a one-day reversal in daily closes is bid-ask bounce, so this is a
       statement about what the model learned, not about tradable returns.
+- **M5 re-scored by IC (done 2026-12-05).** M5 judged every input in bits,
+  which cannot see direction. `src/score_ic_m5.py` scores the raw M5 inputs and
+  all 39 M5 GPT checkpoints by IC instead (results in
+  `results/probe/m5_ic.json`). One-month t values are Newey–West with 25 lags.
+  A sector-relative reversal signal was also checked and dropped (below).
+  - **Tomorrow's move, stage 1 checkpoints** (validation, mean of 3 seeds, IC
+    of the predicted mean; gain is paired by date against returns only):
+
+    | Inputs | IC | Gain over returns only |
+    |---|---|---|
+    | Returns only | 0.014 | — |
+    | + market | 0.017 | +0.003 (t 1.4) |
+    | + market, implied volatility | **0.024** | **+0.010 (t 2.7)** |
+    | + market, earnings timing | 0.018 | +0.004 (t 1.9) |
+    | + market, implied volatility, earnings | 0.024 | +0.010 (t 2.6) |
+    | same, shuffled across dates | 0.016 | +0.002 (t 3.3) |
+    | Oracle (actual earnings dates; ceiling) | 0.024 | +0.010 (t 2.9) |
+
+  - **Raw inputs** (IC with tomorrow's z, rows where the input exists):
+
+    | Input | Train 2005–18 | Validation |
+    |---|---|---|
+    | Implied volatility over the tokeniser's forecast | 0.018 (t 8.0) | 0.019 (t 4.0) |
+    | Estimate revisions, 63 days | 0.011 (t 7.1) | 0.010 (t 2.2) |
+    | Return on assets | 0.010 (t 6.0) | 0.021 (t 3.6) |
+    | Revenue growth | 0.009 (t 5.2) | 0.013 (t 2.3) |
+    | Earnings surprise (%) | 0.003 (t 3.4) | 0.004 (t 1.6) |
+    | Short interest, % of float | −0.003 (t −1.9) | −0.013 (t −2.8) |
+    | Days to cover | −0.000 (t −0.1) | −0.002 (t −0.6) |
+
+  - **One-month target, stage 2 checkpoints** (validation, 736 dates, about 35
+    independent months; seed range in brackets):
+
+    | Inputs | Target | IC | Paired |
+    |---|---|---|---|
+    | Returns only | m21 | 0.029 [0.022, 0.034] | — |
+    | Stage 1 set | m21 | 0.040 [0.022, 0.055] | +0.011 (t 0.8) vs returns only |
+    | Stage 1 + revisions, surprise, short interest | m21 | 0.039 [0.026, 0.053] | −0.001 (t −0.3) vs stage 1 |
+    | same, shuffled | m21 | 0.074 [0.073, 0.075] | +0.045 (t 2.0) vs returns only |
+    | Stage 1 set | m21x | 0.023 [0.020, 0.026] | — |
+    | Stage 1 + short interest | m21x | 0.027 [0.024, 0.032] | +0.005 (t 0.5) |
+
+  - **Reading:**
+    - Implied volatility helps direction, not only spread: it lifts the IC of
+      the next-day forecast from 0.014 to 0.024, more than the hidden-state
+      probe reads from returns alone (0.022). M5 filed it under "spread only"
+      because sign accuracy did not move.
+    - Revisions, return on assets and revenue growth each rank stocks about as
+      well as reversal does, in train and in validation. M5's null for them was
+      partly the measure.
+    - The GPT did not pick that up: adding revisions, surprise and short
+      interest changes the one-month IC by −0.001. The information is in the
+      inputs, and cross-entropy gave the model no reason to use it. Same story
+      as the reversal probe; it argues for a loss that rewards direction.
+    - **Survivorship warning.** The shuffled one-month arm has the highest IC
+      (0.074). Shuffling keeps each stock's typical levels and its has-data
+      flags, and implied volatility and short interest exist only for stocks
+      still listed today, so the flags say which stocks survived. That is the
+      likely source, not yet confirmed. Treat every one-month IC here as
+      contaminated. Next-day ICs are much less affected (shuffled arm +0.002).
+      Fix the flags before trusting any one-month direction result.
+  - **Sector-relative reversal (checked, dropped).** TRBC economic sectors
+    pulled from LSEG for 1,290 of 1,293 names (`data/universe/sp500_sectors.parquet`,
+    not committed; GICS is missing for most delisted names). IC with tomorrow's z
+    of minus yesterday's stock-minus-sector return: 0.014 in train (same as
+    plain reversal, but steadier: t 10.3 vs 7.0) and 0.011 in validation, against
+    0.017 for plain reversal (difference −0.006, t −2.4). In 2019–21 the
+    sector's own move reversed too (IC 0.015; train 0.003), so removing it
+    loses signal. GICS sectors and industry groups agree. Not added to the GPT.
 
 ### M8 — Final numbers and write-up
 
