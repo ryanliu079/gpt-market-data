@@ -15,7 +15,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Done |
-| M7 | Scaling, calibration, generation, attention | Week 5 | |
+| M7 | Scaling, calibration, generation, attention | Week 5 | Running |
 | M8 | Final numbers and write-up | Week 6 | |
 | M9 | Path B (optional) | If time | |
 
@@ -497,6 +497,53 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   - a stylised-facts panel for real vs sampled paths (tails, autocorrelation of
     returns and of absolute returns);
   - attention maps for at least one head, with an interpretation.
+- **Code (2026-12-05).** `src/m7_scaling.py` (size and data sweeps),
+  `src/m7_analysis.py` (calibration, generation, attention on the M4 model
+  `sp500_v256_s1337`). Figures and numbers in `results/m7/`.
+- **Calibration and temperature** (`calibration.png`).
+  - The fitted temperature is T = 1.017 on all of validation (1.012 fitted on
+    2019–20 only). It improves the loss by 0.0001 bits: on average the model's
+    spread is already right, and the Boltzmann "temperature knob" has almost
+    nothing to fix.
+  - The predicted spread tracks the realised one across deciles of the model's
+    own forecast: rms z from 0.72 to 1.21 predicted, 0.73 to 1.29 realised
+    (correlation of predicted sd with |z| is 0.18). This is the direct test of
+    the M4 claim that the gain is in the size of moves: confirmed.
+  - The miscalibration is conditional, which one temperature cannot fix. Tail
+    risk is ranked correctly but compressed: in the decile where the model
+    gives P(z < −2) = 4.7%, it happens 6.6% of the time; for |z| > 3, 2.6%
+    predicted against 3.2% realised. The model under-reacts to high-volatility
+    regimes. 2019–21 contains March 2020, so part of this may be one episode.
+- **Generation** (`stylised_facts.png`). 256 paths of 750 days, each started from
+  a stock's last 256 days of 2018, compared with the same stocks' real 2019–21
+  paths, with random real 750-day stretches from 2001–18 (many different
+  dates, so one market episode cannot dominate), and with iid draws from the
+  train histogram.
+  - Fat tails: kurtosis of z 1.83 (model) against 1.70 (real, many dates) and
+    1.86 (real 2019–21); P(|z| > 3) 1.45% against 1.45–1.54%.
+  - Returns uncorrelated: ACF of z within ±0.01 at lags 1–10, like real data.
+  - Volatility clustering beyond the tokeniser's own EWMA scaling: ACF of |z|
+    at lag 1 is 0.045 (model), 0.035 (real, many dates), 0.000 (iid); it fades
+    by lag 3–5 in both. Real 2019–21 shows 0.08, which is the Covid regime
+    shared by every path, not a property of a typical stock.
+  - At T = 1.02 the samples are slightly less fat-tailed; there is no reason to
+    sample at anything but T = 1.
+- **Attention** (`attention_by_lag.png`, `attention_example.png`; 128 val windows).
+  - Every head decays with lag, but at different rates: lower layers mostly look
+    at the last few days (L0H1 puts 57% of its weight on lags 1–5), layer 3
+    heads put 67–78% of their weight beyond 20 days.
+  - Several heads prefer large moves over what their lag profile predicts
+    ("big-move lift", attention on |z| > 2 keys divided by the lag-only
+    expectation): L3H3 3.4×, L1H3 3.1×, L2H1 2.8×, L0H1 2.5×. L3H3 is a
+    long-memory head: in the example window, each large move draws a vertical
+    stripe of attention from every later day for 100+ days. This is the
+    mechanism behind the spread forecast, and answers the brief's question 6.
+  - Two heads (L0H2, L3H2) prefer unchanged closes (lift 2.2 and 1.9) and avoid
+    large moves: they read the stock's price texture, which is what the
+    shuffled control also learns.
+  - L0H0 is sharp (entropy 1.2 nats) and avoids both large moves and unchanged
+    closes; it is not an attention sink (0.01% of weight on the first token).
+    What it selects is open.
 
 ### M8 — Final numbers and write-up
 
