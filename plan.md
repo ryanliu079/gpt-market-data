@@ -131,10 +131,35 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   | Shuffled | 2 | 6.9964 | +0.0505 | 0.0495 to 0.0514 |
 
   - **Gain from time ordering: 0.036 bits/token** (mean real H_θ 6.9603 vs
-    shuffled 6.9961, on identical validation tokens; H₀ = 7.0468). Seed standard
-    deviation is 0.0017 for real and 0.0002 for shuffled.
-  - The shuffled control is not zero: +0.051 bits comes from reading a stock's
-    general character (rate of unchanged closes, width of moves) off the context.
+    shuffled 6.9961; H₀ = 7.0468). Seed standard deviation is 0.0017 for real
+    and 0.0002 for shuffled.
+  - **Correction (2026-12-05):** the shuffled runs were scored on the shuffled
+    validation tokens (`tokens: sp500_v256_shuf0` in `results/runs.jsonl`).
+    Scored on the real tokens, the same rows as the real model, the shuffled
+    model gets 6.9918, so the paired time gain is **0.032 [0.028, 0.036]**
+    (seeds 0.032, 0.030, 0.033). That is the headline from now on.
+  - **By year** (`src/per_year.py`; mean of 3 seeds; paired on real tokens):
+
+    | | 2019 | 2020 | 2021 |
+    |---|---|---|---|
+    | Time gain | 0.034 [0.030, 0.038] | 0.038 [0.029, 0.048] | 0.023 [0.018, 0.028] |
+    | Real model vs 2005+ histogram | 0.034 | 0.035 | 0.020 |
+    | Market-return gain (M4b) | 0.009 [0.005, 0.013] | 0.027 [0.013, 0.044] | 0.003 [−0.002, 0.007] |
+    | Reversal IC of predicted mean | 0.022 | 0.018 | 0.003 |
+    | Reversal IC of minus yesterday's z | 0.012 | 0.014 | 0.027 |
+
+    The time gain holds in the calm 2019, so it is not a crash artefact. The
+    market-return gain is mostly 2020, and the model's reversal lean fails in
+    2021. A second validation fold (train ≤ 2014, validate 2015–17) would test
+    the regime-dependent input results; not run.
+  - The shuffled control is not zero: +0.051 bits. It comes from the trading
+    era, not the stock: a histogram of 2005–18 train tokens alone, the same for
+    every stock, gains +0.057 [+0.055, +0.059] on the same rows. A per-stock
+    histogram of each stock's previous 256 tokens, shrunk towards it with the
+    smoothing fitted on train 2014–18, adds only 0.0004 more (checked
+    2026-12-05). So the shuffled model reads "modern market, few unchanged
+    closes" off its context, and slightly less well than the plain 2005+
+    histogram; stock-level character is not measurable here.
   - Sign of the move: model 53.0–53.1% vs 53.2% for the majority guess. No skill.
   - Validation loss was still falling slowly at step 3,000; runs are not fully
     converged.
@@ -523,6 +548,9 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
       those of plain reversal). It reads something from the stock's mix of
       returns in its context, not from their order; what exactly is not yet
       checked.
+    - By year the lean is not stable: IC 0.022 in 2019, 0.018 in 2020, 0.003
+      in 2021, while plain reversal was strongest in 2021 (0.027); see the
+      per-year table under M4.
     - Market return may add a little (0.017 vs 0.014), but not significantly
       (t 1.1).
     - Sign accuracy does not show any of this: an IC of 0.02 is far too weak to
