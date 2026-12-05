@@ -1,4 +1,4 @@
-# Results so far (M0–M5)
+# Results so far (M0–M5, M7 reversal probe)
 
 Last updated 2026-12-05. All numbers are from the validation period (2019–21).
 The test period (2022 onward) has not been touched.
@@ -8,7 +8,9 @@ The test period (2022 onward) has not been touched.
 A 0.82M-parameter GPT trained on tokenised daily returns of S&P 500 stocks
 predicts tomorrow's token **0.036 bits better when it is trained on returns in
 their real order than when the same returns are shuffled in time**. The model
-learns something from the sequence. It does not learn the direction of the move.
+learns something from the sequence. It cannot call the direction of the move
+(sign accuracy equals always guessing "up"), though its forecasts do carry a
+weak short-term reversal that it learned unprompted (point 9).
 
 | | Bits per token |
 |---|---|
@@ -151,6 +153,33 @@ It beats the linear model by 0.03–0.04 bits in every arm, but extra inputs add
 about the same amount to both. On the monthly target the GPT gets 0.034 bits
 from returns alone where the linear model gets 0.007: 256 days of context tell
 it the stock's volatility regime.
+
+## Direction: the model learned reversal unprompted (M7 probe)
+
+Bits per token cannot see direction: a forecast whose ranking of stocks
+correlates ρ with the outcome gains only about ρ²/(2 ln 2) bits, roughly 0.0003
+at ρ = 0.02. So `src/probe_reversal.py` measures it directly, as the rank
+correlation across stocks on each date between a forecast and tomorrow's move
+(IC), on validation.
+
+| Forecast (mean of 3 seeds) | IC with tomorrow's move |
+|---|---|
+| Minus yesterday's return (plain short-term reversal) | 0.017 (95% 0.005 to 0.030) |
+| GPT's predicted mean, returns only | 0.014 |
+| GPT's predicted mean, + market return | 0.017 |
+| Linear probe on the GPT's last hidden state | 0.022 |
+| GPT trained on shuffled returns, predicted mean | 0.007 |
+
+**9. Trained only to predict the next token, the model picked up short-term
+reversal by itself.** Its predicted mean leans against the past week's move
+(correlation +0.54 with minus the 5-day return) and ranks stocks about as well
+as the plain reversal signal. The model trained on shuffled returns has no such
+lean, so it comes from the order of returns. A linear probe reads more
+direction from the hidden state than the output head uses (0.022 against
+0.014, paired t 2.1): the loss gives the head almost no reason to pass it on.
+None of this moves sign accuracy, and part of a one-day reversal in closing
+prices is bid-ask bounce, so it says nothing about trading. Details in
+`plan.md` under M7.
 
 ## What this does not show
 

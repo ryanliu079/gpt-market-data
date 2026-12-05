@@ -15,7 +15,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | |
-| M7 | Scaling, calibration, generation, attention | Week 5 | |
+| M7 | Scaling, calibration, generation, attention | Week 5 | Reversal probe done |
 | M8 | Final numbers and write-up | Week 6 | |
 | M9 | Path B (optional) | If time | |
 
@@ -451,6 +451,69 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   - a stylised-facts panel for real vs sampled paths (tails, autocorrelation of
     returns and of absolute returns);
   - attention maps for at least one head, with an interpretation.
+- **Reversal probe (done 2026-12-05).** Question: has the model learned
+  short-term reversal (stocks that fell yesterday rise slightly more than others
+  today) without being asked to? Cross-entropy cannot show it: an effect with
+  rank correlation ρ is worth about ρ²/(2 ln 2) bits, about 0.0003 bits at
+  ρ = 0.02, far below the seed spread of Δ. So direction is measured as a rank
+  correlation across stocks on each date (IC), averaged over dates.
+  - **Built:** `src/probe_reversal.py` (results in `results/probe/reversal.json`).
+    For each M4/M4b checkpoint, on validation:
+    - the predicted mean, Σ p<sub>i</sub> × bin centre;
+    - a linear probe on the last hidden state (after `ln_f`), fitted on train
+      rows 2014–18 to predict tomorrow's rank among that day's stocks;
+    - the same probe on the stock's own last 21 z values as a baseline.
+    The shuffled-control models are run on the real tokens like the others.
+    Targets that would reach into the next split are dropped; the test split
+    is never scored.
+  - **Plain signals** (validation, IC with tomorrow's z; 756 dates):
+    minus yesterday's z +0.017 (t 2.7, 95% +0.005 to +0.030); minus the 5-day
+    sum +0.012 (t 1.9); probe on 21 lags as ranks +0.011 (t 1.9); probe on 21
+    lags as levels −0.001. Reversal shows in ranks, not levels: in a pooled
+    regression yesterday's z gets almost no weight, because large moves tend
+    not to reverse.
+  - **Result** (mean of seeds 1, 2, 1337; seed range in brackets; one IC has a
+    standard error of about 0.006 from date sampling):
+
+    | | Returns only (M4) | + market return (M4b) | Shuffled control |
+    |---|---|---|---|
+    | IC of predicted mean, tomorrow | 0.014 [0.013, 0.014] | 0.017 [0.016, 0.018] | 0.007 [0.006, 0.008] |
+    | IC of predicted mean, next 5 days | 0.016 | 0.020 | 0.013 |
+    | IC of hidden-state probe, tomorrow | 0.022 [0.020, 0.023] | 0.021 [0.021, 0.021] | 0.009 [0.007, 0.011] |
+    | Correlation of predicted mean with −1-day / −5-day return | +0.30 / +0.54 | +0.39 / +0.45 | −0.03 / −0.02 |
+    | Past 5-day return decoded from hidden state, R² | 0.47 | 0.37 | 0.06 |
+
+  - **Paired tests** (seed 1, differences of daily ICs on the same dates,
+    Newey–West t; daily ICs have lag-1 autocorrelation within ±0.08, so the
+    plain t values above stand):
+    - predicted mean − minus yesterday's z: −0.004 (t −0.6);
+    - hidden-state probe − predicted mean: +0.008 (t 2.1);
+    - hidden-state probe − minus yesterday's z: +0.005 (t 1.0);
+    - hidden-state probe − 21-lag rank probe: +0.011 (t 2.1);
+    - real hidden-state probe − shuffled one: +0.011 (t 3.8);
+    - + market predicted mean − returns-only predicted mean: +0.003 (t 1.1).
+  - **Reading:**
+    - The model learned reversal on its own. Its predicted mean leans against
+      the last week's move (correlation +0.54 with minus the 5-day return) and
+      ranks stocks about as well as the plain reversal signal does. The
+      shuffled-control model has no such lean (−0.02), so this comes from time
+      order.
+    - The hidden state holds more direction than the output uses: a linear
+      probe reads IC 0.022 against 0.014 for the predicted mean (t 2.1).
+      Cross-entropy barely rewards direction, so the output head has little
+      reason to carry it through. The probe does not beat plain reversal by a
+      clear margin (t 1.0).
+    - The shuffled control's predicted mean has an IC of its own (0.007,
+      t 3.5) that is unrelated to reversal (its daily ICs correlate 0.02 with
+      those of plain reversal). It reads something from the stock's mix of
+      returns in its context, not from their order; what exactly is not yet
+      checked.
+    - Market return may add a little (0.017 vs 0.014), but not significantly
+      (t 1.1).
+    - Sign accuracy does not show any of this: an IC of 0.02 is far too weak to
+      move the share of correctly called days.
+    - Part of a one-day reversal in daily closes is bid-ask bounce, so this is a
+      statement about what the model learned, not about tradable returns.
 
 ### M8 — Final numbers and write-up
 
