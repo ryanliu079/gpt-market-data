@@ -707,6 +707,46 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   - framing: if the GPT beats GARCH-t, "a GPT trained on tokens is a better
     risk model"; if it only matches it, "a GPT rediscovers GARCH from raw
     tokens". Both are talk results.
+  - **Validation result (2026-12-05, `src/m8_benchmark.py`, `results/m8/`).**
+    Baselines fitted per stock on train returns June 2001–2018 (692 of 756
+    series; the other 64, too short, use the median parameters), then run
+    forward with fixed parameters. Same 540,004 rows for every model; bits per
+    return on the 528k-row common subset; intervals resample dates.
+
+    | Model | Δ vs histogram [95%] | vs GARCH-t [95%] | Bits/return | Ratio by turbulence fifth | Top-decile P(z<−2) pred / real |
+    |---|---|---|---|---|---|
+    | EWMA-normal | −0.010 [−0.021, −0.000] | −0.070 | 1.937 | 0.81 → 1.38 | 0.023 / 0.032 |
+    | EWMA-t (ν = 5.1) | 0.052 [0.048, 0.055] | −0.008 | 1.930 | 0.84 → 1.44 | 0.025 / 0.032 |
+    | GARCH-t | 0.060 [0.055, 0.065] | — | 1.928 | 0.85 → 1.40 | 0.046 / 0.051 |
+    | GJR-GARCH-t | 0.066 [0.061, 0.070] | +0.006 [+0.003, +0.009] | 1.923 | 0.89 → 1.35 | 0.050 / 0.057 |
+    | **GPT M4, returns only** | **0.088 [0.083, 0.092]** | **+0.028 [+0.023, +0.034]** | **1.905** | 0.83 → 1.41 | 0.048 / 0.066 |
+    | GPT M4 + regime T (M7b) | 0.095 [0.088, 0.103] | +0.035 [+0.027, +0.044] | 1.900 | 0.98 → 1.15 | 0.056 / 0.083 |
+    | GPT + M5 inputs | 0.121 [0.112, 0.131] | +0.061 [+0.051, +0.072] | 1.883 | 0.97 → 1.25 | 0.074 / 0.096 |
+
+    - **The GPT on returns alone beats GARCH-t by 0.028 bits per token and
+      GJR-GARCH-t by 0.022**, with intervals well clear of zero, using the same
+      information (one stock's past returns). On the plan's framing: a GPT
+      trained on tokens is a better next-day risk model than GARCH here, not
+      just a rediscovery of it.
+    - Part of the gap is the shape, not the volatility: the GPT also learns
+      the point mass at unchanged closes and the discreteness that parametric
+      densities cannot represent. The bits-per-return column excludes
+      unchanged closes and still has the GPT ahead (1.905 vs 1.928).
+    - **Regime blindness is shared by every univariate model.** GARCH-t and
+      GJR-t under-react in turbulent markets as much as the GPT (1.40 and 1.35
+      in the top fifth). Only inputs that see the whole market (M5 inputs, the
+      regime temperature) flatten it.
+    - **Tails:** GARCH-t is close to calibrated in its top decile of tail risk
+      (and over-predicts |z| > 3: 3.4% predicted, 2.8% realised); the GPT ranks
+      tail risk more sharply but compresses it (|z| > 3: 2.6% vs 3.2%).
+    - **Leverage** (`benchmark_leverage.png`; spread the day after a −2σ / +2σ
+      day relative to after a calm day, beyond the tokeniser's own EWMA
+      update): realised 1.79 / 1.29; GPT M4 1.48 / 1.11; GJR-t 1.22 / 0.91;
+      GARCH-t 1.05 / 1.03. The GPT has learned a stronger and better-shaped
+      response to its own shocks than either GARCH.
+    - Plots: `benchmark_ranking.png`, `benchmark_calibration.png`,
+      `benchmark_regime.png` (with the 2019–21 market-wide time series),
+      `benchmark_leverage.png`.
 - **Chronos comparison (time-series foundation model, zero-shot).** Does a
   general model pretrained on many non-financial series already know what our
   0.82M GPT learned from stocks?

@@ -97,6 +97,7 @@ def main():
             for f in ["pv", "p_dn2", "p_abs3"]:
                 scores[name][f][te] = o[f]
             print(name, y, th.round(4), flush=True)
+    np.savez_compressed(ROOT / "out" / RUN / "m7b_posthoc_scores.npz", row=rows, **scores["regime T"])
     base = apply(lg, x, np.zeros(2))
     base = {"lp": base["lsm"][np.arange(len(tok)), tok] / LN2, **{f: base[f] for f in ["pv", "p_dn2", "p_abs3"]}}
     res["M4, T = 1"] = summarise(base, cx)

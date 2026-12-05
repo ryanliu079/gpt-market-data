@@ -1,0 +1,459 @@
+{
+ "rows": 540004,
+ "nll_z_rows": 528186,
+ "fit": {
+  "tickers": 756,
+  "series": 756,
+  "fitted": {
+   "garch": 692,
+   "gjr": 692
+  },
+  "used_pooled": {
+   "garch": 64,
+   "gjr": 64
+  },
+  "ewma_t_nu": 5.130533519029649,
+  "fit_from": "2001-06-01",
+  "min_fit": 750
+ },
+ "histogram": {
+  "delta": 0.0,
+  "ratio_by_fifth": [
+   0.764,
+   0.86,
+   0.954,
+   1.038,
+   1.306
+  ],
+  "pred_by_fifth": [
+   1.057,
+   1.057,
+   1.057,
+   1.057,
+   1.057
+  ],
+  "real_by_fifth": [
+   0.808,
+   0.91,
+   1.008,
+   1.097,
+   1.381
+  ],
+  "slope": 0.492,
+  "ratio_covid": 1.442,
+  "slope_ex_covid": 0.469,
+  "delta_top_fifth": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "top_decile_p_dn2": [
+   0.0274,
+   0.0318
+  ],
+  "top_decile_p_abs3": [
+   0.0148,
+   0.0156
+  ],
+  "spread_after_dn_vs_up": [
+   1.0,
+   1.0
+  ],
+  "delta_ci95": [
+   0.0,
+   0.0
+  ],
+  "vs_garch_t": [
+   -0.0598,
+   -0.0649,
+   -0.0545
+  ],
+  "nll_z": 2.002,
+  "loss_bits": 7.0468
+ },
+ "EWMA-normal": {
+  "delta": -0.0098,
+  "ratio_by_fifth": [
+   0.808,
+   0.91,
+   1.008,
+   1.097,
+   1.381
+  ],
+  "pred_by_fifth": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "real_by_fifth": [
+   0.808,
+   0.91,
+   1.008,
+   1.097,
+   1.381
+  ],
+  "slope": 0.52,
+  "ratio_covid": 1.524,
+  "slope_ex_covid": 0.495,
+  "delta_top_fifth": [
+   -0.0421,
+   -0.0952,
+   0.0005
+  ],
+  "top_decile_p_dn2": [
+   0.0228,
+   0.0318
+  ],
+  "top_decile_p_abs3": [
+   0.0027,
+   0.0156
+  ],
+  "spread_after_dn_vs_up": [
+   1.0,
+   1.0
+  ],
+  "delta_ci95": [
+   -0.021,
+   -0.0001
+  ],
+  "vs_garch_t": [
+   -0.0696,
+   -0.0801,
+   -0.0596
+  ],
+  "nll_z": 1.9366,
+  "loss_bits": 7.0567
+ },
+ "EWMA-t": {
+  "delta": 0.0516,
+  "ratio_by_fifth": [
+   0.842,
+   0.949,
+   1.051,
+   1.144,
+   1.44
+  ],
+  "pred_by_fifth": [
+   0.959,
+   0.959,
+   0.959,
+   0.959,
+   0.959
+  ],
+  "real_by_fifth": [
+   0.808,
+   0.91,
+   1.008,
+   1.097,
+   1.381
+  ],
+  "slope": 0.543,
+  "ratio_covid": 1.59,
+  "slope_ex_covid": 0.517,
+  "delta_top_fifth": [
+   0.0321,
+   0.0199,
+   0.0429
+  ],
+  "top_decile_p_dn2": [
+   0.0247,
+   0.0322
+  ],
+  "top_decile_p_abs3": [
+   0.0115,
+   0.0157
+  ],
+  "spread_after_dn_vs_up": [
+   1.0,
+   1.0
+  ],
+  "delta_ci95": [
+   0.0478,
+   0.0553
+  ],
+  "vs_garch_t": [
+   -0.0082,
+   -0.0117,
+   -0.0045
+  ],
+  "nll_z": 1.9299,
+  "loss_bits": 6.9953
+ },
+ "GARCH-t": {
+  "delta": 0.0598,
+  "ratio_by_fifth": [
+   0.851,
+   0.856,
+   0.943,
+   1.072,
+   1.4
+  ],
+  "pred_by_fifth": [
+   0.949,
+   1.062,
+   1.068,
+   1.024,
+   0.986
+  ],
+  "real_by_fifth": [
+   0.808,
+   0.91,
+   1.008,
+   1.097,
+   1.381
+  ],
+  "slope": 0.504,
+  "ratio_covid": 1.79,
+  "slope_ex_covid": 0.49,
+  "delta_top_fifth": [
+   0.0337,
+   0.016,
+   0.0488
+  ],
+  "top_decile_p_dn2": [
+   0.0464,
+   0.0509
+  ],
+  "top_decile_p_abs3": [
+   0.0337,
+   0.0278
+  ],
+  "spread_after_dn_vs_up": [
+   1.054,
+   1.035
+  ],
+  "delta_ci95": [
+   0.0545,
+   0.0649
+  ],
+  "vs_garch_t": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "nll_z": 1.928,
+  "loss_bits": 6.9871
+ },
+ "GJR-GARCH-t": {
+  "delta": 0.0655,
+  "ratio_by_fifth": [
+   0.889,
+   0.861,
+   0.948,
+   1.078,
+   1.348
+  ],
+  "pred_by_fifth": [
+   0.909,
+   1.056,
+   1.063,
+   1.018,
+   1.024
+  ],
+  "real_by_fifth": [
+   0.808,
+   0.91,
+   1.008,
+   1.097,
+   1.381
+  ],
+  "slope": 0.651,
+  "ratio_covid": 1.701,
+  "slope_ex_covid": 0.519,
+  "delta_top_fifth": [
+   0.057,
+   0.0451,
+   0.068
+  ],
+  "top_decile_p_dn2": [
+   0.0501,
+   0.0572
+  ],
+  "top_decile_p_abs3": [
+   0.0352,
+   0.0298
+  ],
+  "spread_after_dn_vs_up": [
+   1.22,
+   0.913
+  ],
+  "delta_ci95": [
+   0.0605,
+   0.0704
+  ],
+  "vs_garch_t": [
+   0.0058,
+   0.0032,
+   0.0086
+  ],
+  "nll_z": 1.923,
+  "loss_bits": 6.9813
+ },
+ "GPT, returns only (M4)": {
+  "delta": 0.0876,
+  "ratio_by_fifth": [
+   0.829,
+   0.882,
+   0.985,
+   1.102,
+   1.405
+  ],
+  "pred_by_fifth": [
+   0.974,
+   1.031,
+   1.024,
+   0.995,
+   0.982
+  ],
+  "real_by_fifth": [
+   0.808,
+   0.91,
+   1.008,
+   1.097,
+   1.381
+  ],
+  "slope": 1.187,
+  "ratio_covid": 1.664,
+  "slope_ex_covid": 0.918,
+  "delta_top_fifth": [
+   0.0948,
+   0.0803,
+   0.1099
+  ],
+  "top_decile_p_dn2": [
+   0.0475,
+   0.0662
+  ],
+  "top_decile_p_abs3": [
+   0.0256,
+   0.0322
+  ],
+  "spread_after_dn_vs_up": [
+   1.478,
+   1.107
+  ],
+  "delta_ci95": [
+   0.0831,
+   0.0923
+  ],
+  "vs_garch_t": [
+   0.0279,
+   0.0225,
+   0.0336
+  ],
+  "nll_z": 1.9048,
+  "loss_bits": 6.9592
+ },
+ "GPT + market, implied vol, earnings (M5)": {
+  "delta": 0.1205,
+  "ratio_by_fifth": [
+   0.975,
+   0.894,
+   0.978,
+   1.044,
+   1.248
+  ],
+  "pred_by_fifth": [
+   0.828,
+   1.017,
+   1.03,
+   1.051,
+   1.106
+  ],
+  "real_by_fifth": [
+   0.808,
+   0.91,
+   1.008,
+   1.097,
+   1.381
+  ],
+  "slope": 1.091,
+  "ratio_covid": 1.537,
+  "slope_ex_covid": 0.956,
+  "delta_top_fifth": [
+   0.1561,
+   0.1236,
+   0.1924
+  ],
+  "top_decile_p_dn2": [
+   0.0743,
+   0.0964
+  ],
+  "top_decile_p_abs3": [
+   0.0618,
+   0.0677
+  ],
+  "spread_after_dn_vs_up": [
+   1.615,
+   1.07
+  ],
+  "delta_ci95": [
+   0.1116,
+   0.1306
+  ],
+  "vs_garch_t": [
+   0.0608,
+   0.0513,
+   0.0717
+  ],
+  "nll_z": 1.8829,
+  "loss_bits": 6.9263
+ },
+ "GPT M4 + regime temperature (M7b, out of sample)": {
+  "delta": 0.0949,
+  "ratio_by_fifth": [
+   0.982,
+   0.932,
+   0.969,
+   1.016,
+   1.146
+  ],
+  "pred_by_fifth": [
+   0.822,
+   0.976,
+   1.04,
+   1.08,
+   1.204
+  ],
+  "real_by_fifth": [
+   0.808,
+   0.91,
+   1.008,
+   1.097,
+   1.381
+  ],
+  "slope": 1.277,
+  "ratio_covid": 1.468,
+  "slope_ex_covid": 0.926,
+  "delta_top_fifth": [
+   0.1189,
+   0.0958,
+   0.1472
+  ],
+  "top_decile_p_dn2": [
+   0.0558,
+   0.0831
+  ],
+  "top_decile_p_abs3": [
+   0.0305,
+   0.0431
+  ],
+  "spread_after_dn_vs_up": [
+   1.593,
+   1.171
+  ],
+  "delta_ci95": [
+   0.0882,
+   0.1027
+  ],
+  "vs_garch_t": [
+   0.0351,
+   0.0269,
+   0.0443
+  ],
+  "nll_z": 1.9003,
+  "loss_bits": 6.952
+ }
+}
