@@ -68,7 +68,17 @@ S2_ARMS = {
 }
 # --set m5s2x: the same arms on the market-relative one-month target. Add it to
 # both datasets with: python src/m5_stage2.py --target m21x sp500_v256_m5s2 sp500_v256_m5s2_fshuf0
-SETS = {"m4b": ARMS, "m5": M5_ARMS, "m5s2": S2_ARMS, "m5s2x": S2_ARMS}
+# M7b (--set m7b): market turbulence. Build both datasets first with
+#   aux_features.py --tokens sp500_v256 --groups mkt iv earn turb --name m7b [--shuffle-seed 0]
+# Baselines are the M5 runs m5_none_* and m5_mkt_iv_earn_* (identical shared columns and seeds).
+TURB = "turb5,turb21"
+M7B_ARMS = {
+    "turb": (TURB, "m7b"),
+    "mkt_turb": (f"mkt,{TURB}", "m7b"),
+    "s1_turb": (f"{S1},{TURB}", "m7b"),
+    "s1_turb_fshuf": (f"{S1},{TURB}", "m7b_fshuf0"),
+}
+SETS = {"m4b": ARMS, "m5": M5_ARMS, "m5s2": S2_ARMS, "m5s2x": S2_ARMS, "m7b": M7B_ARMS}
 SET_OVERRIDES = {"m5s2": ["--target=m21"], "m5s2x": ["--target=m21x"]}
 
 

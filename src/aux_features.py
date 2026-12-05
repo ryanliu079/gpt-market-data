@@ -16,6 +16,9 @@ Feature groups:
     rev, surp, short, fund
             estimate revisions, earnings surprise, short interest and
             fundamentals (M5 stage 2; see m5_stage2.py).
+    turb    market turbulence (M7b): log of the cross-sectional mean of z^2
+            (z clipped to +-4) over the last 5 and 21 dates up to and
+            including t (turb5, turb21). One value per date.
 
 --target m21 also writes the one-month target (m5_stage2.month_target):
 {split}_y_m21.bin (int16, -1 where there is no target) aligned with
@@ -58,13 +61,24 @@ ROOT = Path(__file__).resolve().parent.parent
 FEATURES = ["mkt", "mom"]  # the M4b set, kept as the default
 MOM_LONG, MOM_SKIP, MOM_MIN = 252, 21, 126
 CLIP = 5.0
-DATE_FEATURES = {"mkt"}                      # one value per date, same for every stock
+DATE_FEATURES = {"mkt", "turb5", "turb21"}                      # one value per date, same for every stock
 FLAGS = {"has_iv", "has_earn", "earn_next", "has_est", "has_surp", "has_short", "has_fund"}  # 0/1, kept as is
 
 
 def market_return(df: pd.DataFrame) -> pd.Series:
     """Mean z across the stocks that have a token on each date."""
     return df.groupby("date")["z"].transform("mean")
+
+
+def market_turbulence(df: pd.DataFrame, windows=(5, 21)) -> pd.DataFrame:
+    """log mean over the last w dates (up to and including t) of the cross-sectional mean z^2."""
+    z2 = np.clip(df["z"].to_numpy(), -4.0, 4.0) ** 2
+    daily = pd.Series(z2, index=df["date"].to_numpy()).groupby(level=0).mean().sort_index()
+    out = {}
+    for w in windows:
+        roll = np.log(daily.rolling(w, min_periods=w).mean())
+        out[f"turb{w}"] = df["date"].map(roll).to_numpy()
+    return pd.DataFrame(out, index=df.index)
 
 
 def momentum(df: pd.DataFrame) -> pd.Series:
@@ -79,7 +93,7 @@ def momentum(df: pd.DataFrame) -> pd.Series:
 
 def compute_features(df: pd.DataFrame, groups=("mkt", "mom"), tokens: str | None = None) -> pd.DataFrame:
     """Raw (unstandardised) features, one row per token row of df."""
-    unknown = set(groups) - {"mkt", "mom", "iv", "earn", "oracle", "rev", "surp", "short", "fund"}
+    unknown = set(groups) - {"mkt", "mom", "iv", "earn", "oracle", "rev", "surp", "short", "fund", "turb"}
     if unknown:
         raise ValueError(f"unknown feature groups {sorted(unknown)}")
     parts = []
@@ -87,6 +101,8 @@ def compute_features(df: pd.DataFrame, groups=("mkt", "mom"), tokens: str | None
         parts.append(pd.DataFrame({"mkt": market_return(df)}, index=df.index))
     if "mom" in groups:
         parts.append(pd.DataFrame({"mom": momentum(df)}, index=df.index))
+    if "turb" in groups:
+        parts.append(market_turbulence(df))
     if "iv" in groups:
         from m5_features import iv_features
         parts.append(iv_features(df, tokens))

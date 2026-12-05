@@ -16,7 +16,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Done |
 | M7 | Scaling, calibration, generation, attention | Week 5 | Running |
-| M7b | Fix under-reaction in turbulent markets | After M7 | Planned |
+| M7b | Fix under-reaction in turbulent markets | After M7 | Steps 1 and 3 done; step 2 queued |
 | M8 | Final numbers and write-up | Week 6 | |
 | M9 | Path B (optional) | If time | |
 
@@ -545,6 +545,61 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   - L0H0 is sharp (entropy 1.2 nats) and avoids both large moves and unchanged
     closes; it is not an attention sink (0.01% of weight on the first token).
     What it selects is open.
+- **Next: L3H3 ablation (causal test of the volatility head).** The attention
+  maps show where L3H3 looks, not whether the model uses it. Switch the head
+  off in the trained M4 model, with no retraining, and rescore validation.
+  - Method: a forward hook on layer 3's attention replaces head 3's output
+    with its mean over many validation contexts (mean ablation; zero ablation
+    reported alongside). `model.py` is not edited.
+  - Measure, full model against ablated:
+    - loss, Δ, and how much of the 0.036-bit time gain is lost;
+    - the predicted vs realised spread deciles, and whether the predicted
+      spread still rises after a |z| > 2 day;
+    - loss on days following a large move against calm days (the damage
+      should land after shocks if L3H3 is the shock memory).
+  - Controls: ablate a low-lift head (L2H2 or L3H2) and another head in
+    layer 3; then ablate the other big-move heads (L1H3, L2H1, L0H1) singly
+    and together with L3H3, to test for redundancy.
+  - Reading: a large loss with a flattened spread response means L3H3 is
+    causally the volatility memory; damage only when several big-move heads are
+    removed together means the job is shared; no damage even then means the
+    attention pattern is a correlate and the forecast lives elsewhere (MLPs).
+  - Done when one table gives Δ, time gain and spread response for each
+    ablation, with date-cluster intervals.
+- **Ablation result (2026-12-05, `src/m7_ablation.py`, `results/m7/ablation.md`).**
+  Mean ablation unless marked; change in bits/token against the full model,
+  paired by row; "spread response" is predicted E[z²] the day after a |z| > 2
+  day divided by that after a |z| < 1 day (full model 1.32, realised 1.57).
+
+  | Ablated | Change [95%] | Share of time gain | 5 days after a big move | Other days | Spread response |
+  |---|---|---|---|---|---|
+  | L3H3 | −0.0001 [−0.0003, +0.0001] | 0% | +0.0001 | −0.0002 | 1.32 |
+  | L3H3, zeroed | −0.0015 [−0.0020, −0.0011] | 4% | −0.0013 | −0.0016 | 1.35 |
+  | L3H2 (low lift) | −0.0009 | 2% | −0.0014 | −0.0008 | 1.29 |
+  | L3H0 | +0.0002 | 0% | +0.0002 | +0.0002 | 1.32 |
+  | L2H2 (low lift) | +0.0006 | −2% | +0.0005 | +0.0006 | 1.32 |
+  | L1H3 | +0.0003 | −1% | +0.0026 | −0.0004 | 1.30 |
+  | L2H1 | +0.0004 | −1% | +0.0012 | +0.0002 | 1.32 |
+  | **L0H1** | **−0.0026 [−0.0042, −0.0012]** | **7%** | **−0.0092** | −0.0006 | **1.26** |
+  | L1H3 + L2H1 + L0H1 | −0.0053 [−0.0069, −0.0035] | 14% | −0.0070 | −0.0047 | 1.23 |
+  | all four big-move heads | −0.0065 [−0.0082, −0.0048] | 18% | −0.0085 | −0.0059 | 1.24 |
+
+  - **L3H3 is a correlate, not the mechanism.** Replacing its output with its
+    average costs nothing; the striking stripes in its attention map carry no
+    information the model uses. (Zeroing costs 0.0015 bits, but that removes
+    the head's constant offset too, so mean ablation is the fair test.)
+  - **L0H1 is the most important single head:** a short-memory head in layer 0
+    (57% of its weight on lags 1–5). Removing it costs 0.009 bits in the five
+    days after a large move and almost nothing otherwise, and the spread
+    response drops from 1.32 to 1.26: it carries the "yesterday was a shock"
+    signal.
+  - **The job is shared.** L1H3 and L2H1 alone cost nothing, but together with
+    L0H1 the loss nearly doubles. Even with all four big-move heads gone, 82% of
+    the time gain and most of the spread response remain: the volatility
+    forecast is spread across heads and MLPs, not one circuit.
+  - Leverage: after a −2σ day the M4 model predicts 1.48× the calm-day spread,
+    after a +2σ day 1.11×; realised 1.79× and 1.29×. The asymmetry is learned,
+    and both responses are too small (the same under-reaction as in M7b).
 
 ### M7b — Fix the under-reaction in turbulent markets
 
@@ -586,12 +641,126 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   - the shuffled-input control loses the improvement.
 - **Caveat:** 2019–21 contains a single crash. The leave-one-year-out fit, and
   the test set in M8, are the checks that the fix is not tuned to March 2020.
+- **Step 1 result** (`src/m7b_regime.py`, `results/m7b/regime.md`; seed 1337;
+  realised ÷ predicted variance by fifth of past market turbulence, calm →
+  turbulent; target 0.9–1.1 everywhere):
+
+  | Model | Δ | Ratio by fifth | Feb–May 2020 | Δ, most turbulent fifth | Top-decile P(z<−2), predicted / realised |
+  |---|---|---|---|---|---|
+  | M4, returns only | 0.088 | 0.83 / 0.88 / 0.99 / 1.10 / 1.41 | 1.66 | 0.095 | 0.048 / 0.066 |
+  | + market return | 0.100 | 0.99 / 0.95 / 1.06 / 1.19 / 1.33 | 1.47 | 0.136 | 0.055 / 0.080 |
+  | + market, implied vol | 0.117 | 1.01 / 0.89 / 0.98 / 1.07 / 1.24 | 1.50 | 0.156 | 0.070 / 0.091 |
+  | + market, implied vol, earnings | 0.121 | 0.97 / 0.89 / 0.98 / 1.04 / 1.25 | 1.54 | 0.156 | 0.074 / 0.096 |
+  | same, inputs shuffled across dates | 0.088 | 0.80 / 0.87 / 0.98 / 1.09 / 1.37 | 1.58 | 0.101 | 0.048 / 0.066 |
+
+  The market inputs fix the calm end and half of the turbulent end; the
+  shuffled control loses it all. Much of the M5 gain sits in turbulent
+  markets (Δ in the top fifth 0.095 → 0.156). Not done: the top fifth is
+  still at 1.25.
+- **Step 3 result** (`src/m7b_posthoc.py`, `results/m7b/posthoc.json`): a
+  temperature that depends on past market turbulence, log T = a + b·log(turb /
+  median), on the M4 model, fitted leaving one validation year out, so every
+  row is scored out of sample.
+
+  | | Ratio by fifth | Δ | Δ, most turbulent fifth | Change vs T = 1 |
+  |---|---|---|---|---|
+  | M4, T = 1 | 0.83 / 0.88 / 0.99 / 1.10 / 1.41 | 0.0876 | 0.095 | — |
+  | one constant T | 0.82 / 0.86 / 0.96 / 1.08 / 1.38 | 0.0868 | 0.094 | −0.0008 |
+  | **regime T** | **0.98 / 0.93 / 0.97 / 1.02 / 1.15** | **0.0949** | **0.119** | **+0.0072** |
+
+  b is 0.38, 0.27 and 0.43 with 2019, 2020 and 2021 held out: T grows roughly
+  as turbulence^0.35, and the fit made without 2020 still works on 2020. Two
+  parameters give +0.007 bits and nearly flatten the regime curve; the top
+  fifth (1.15) and the Feb–May 2020 ratio (1.47) are still above target, and
+  tail risk in the top decile is still compressed (5.6% predicted, 8.3%
+  realised for z < −2). This is the bar step 2 has to beat.
+- **Step 2 setup:** feature group `turb` in `src/aux_features.py` (turb5,
+  turb21: log of the cross-sectional mean z² over the last 5 and 21 dates up
+  to t; tests in `tests/test_m7b.py`), datasets `sp500_v256_m7b` and
+  `_fshuf0`, arms turb, mkt_turb, s1_turb, s1_turb_fshuf in
+  `run_m4b.py --set m7b` (3 seeds). The M5 runs are the baselines: their
+  shared columns are identical. Queued to start when the M7 scaling grid ends.
 
 ### M8 — Final numbers and write-up
 
 - **Goal:** a finished result and a talk-ready demo.
 - **Done when:** the config is frozen in a commit, the test set (2022+) is
   evaluated exactly once, the LaTeX write-up is done and the demo is polished.
+- **Volatility-model benchmark (before the test set is touched).** M7 shows the
+  GPT is in effect a volatility and tail-risk forecaster. Compare it with
+  standard risk models, scored in the same bits per token:
+  - baselines: EWMA with a Gaussian or Student-t shape, GARCH(1,1) with
+    Student-t errors, and GJR-GARCH(1,1) with Student-t errors (adds the
+    leverage effect: falls raise volatility more than rises), each fitted per
+    stock on train only (pooled fit for short series);
+  - leverage check on the GPT side: does the large-move head (L3H3 in the M4
+    model) attend more to down moves than to up moves of the same size, and
+    does the predicted spread rise more after a −2σ day than after a +2σ day?
+  - turn each baseline's forecast for day t+1 into probabilities over the 256
+    bins (divide by the tokeniser's EWMA σ, integrate the density over each
+    bin's z range, clip mass into the end bins);
+  - report Δ and bits per return against the same rows as the GPT, with
+    date-cluster intervals, plus reliability curves for |z| > 2 and |z| > 3;
+  - **done when** one table ranks histogram, EWMA-t, GARCH-t, GJR-GARCH-t, GPT (returns
+    only) and GPT with M5 inputs on validation, and the same table is run once
+    on test in the final evaluation;
+  - framing: if the GPT beats GARCH-t, "a GPT trained on tokens is a better
+    risk model"; if it only matches it, "a GPT rediscovers GARCH from raw
+    tokens". Both are talk results.
+- **Chronos comparison (time-series foundation model, zero-shot).** Does a
+  general model pretrained on many non-financial series already know what our
+  0.82M GPT learned from stocks?
+  - Models: Chronos (Amazon; binned tokens, cross-entropy, T5) at tiny (8M),
+    mini (20M) and small (46M); base (200M) only if timing allows; large is out
+    of reach on this laptop.
+  - Leakage check first: confirm from the Chronos paper and dataset card what
+    its training corpus contains and up to what date. If it includes stock
+    prices from 2019 onwards, the validation comparison is contaminated and
+    only the test period (if after its cutoff) counts.
+  - Input: the stock's previous 256 values, run twice, once as z (already
+    vol-scaled) and once as raw log returns; report both.
+  - Output: the next-day distribution mapped onto our 256 z bins, from the
+    model's token probabilities where available (sampling as fallback, with
+    enough samples that sampling noise is under 0.001 bits).
+  - Rows: a fixed random sample of 50,000 validation rows (20,000 for base),
+    seeded and saved; the M4 GPT, the histogram and GARCH-t are rescored on the
+    same rows. Δ, bits per return and date-cluster intervals as above.
+  - Compute (M2 Pro, 19-core GPU, 32 GB): time 1,000 rows per model first,
+    then size the sample. Rough expectation: minutes for tiny to small,
+    tens of minutes for base; run while nothing else is training.
+  - Reading: our GPT ahead means domain pretraining matters for market
+    volatility; Chronos level or ahead means the structure is generic, and the
+    follow-up is a fine-tune of Chronos-small on our training tokens (optional,
+    M9-sized).
+- **Order before the test set:** M7 (including the scaling grid) → M7b (fix
+  the under-reaction) → the volatility benchmark above → freeze → one test run.
+  The benchmark comes before the freeze so the baselines are scored on 2022+
+  in the same single pass.
+- **Freeze.** One commit holds, and nothing changes after it:
+  - the tokeniser (V=256, clip ±4) and every model to be scored, with their
+    checkpoints recorded by path and hash: the M4 GPT (returns only), the best
+    M7b fix, the GPT with M5 inputs, and the model size chosen in M7;
+  - the fitted baselines: histogram, EWMA-t, GARCH-t, GJR-GARCH-t, and the
+    chosen Chronos size (parameters
+    fitted on train only);
+  - one script, `src/final_test.py`, and the list of outputs it must produce,
+    written before it is run.
+- **One test run (2022+).** `src/final_test.py --unlock-test` scores everything
+  in a single pass and writes `results/test/`:
+  - the ranking table: Δ against the train histogram, bits per return, both
+    with date-cluster intervals, and sign accuracy against always guessing up;
+  - the time gain against the shuffled control for the M4 GPT;
+  - the M7b calibration table: realised ÷ predicted variance by fifth of past
+    market turbulence, for the M4 model, the M7b fix and GARCH-t;
+  - tail reliability curves for P(z < −2), P(z > 2) and P(|z| > 3).
+- **After the run:** results go into the write-up as they come out, including
+  any that are worse than on validation. A bug found after the run may be
+  fixed and the run repeated, but the first run's numbers are reported too,
+  with the reason.
+- **What 2022+ tests:** a rate-hike bear market, a different regime from the
+  2020 crash in validation. It is the check that the M7b fix is not tuned to
+  March 2020, and that the volatility forecast and the ranking against GARCH
+  carry over.
 
 ### M9 — Path B (optional)
 
