@@ -1,7 +1,7 @@
 # Plan: a GPT trained on market data
 
 Milestones for the project described in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
-Each milestone has a pass/fail test. Status last updated 2026-12-04.
+Each milestone has a pass/fail test. Status last updated 2026-12-05.
 
 ## Status
 
@@ -13,7 +13,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-04.
 | M3 | End-to-end pipeline on ETFs | Week 2 | Done |
 | M4 | Full universe and headline result | Week 3 | Done |
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
-| M5 | Combining signals and their weights | After M4 | Stage 1 done |
+| M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | |
 | M7 | Scaling, calibration, generation, attention | Week 5 | |
 | M8 | Final numbers and write-up | Week 6 | |
@@ -306,7 +306,117 @@ Each milestone has a pass/fail test. Status last updated 2026-12-04.
   - **Stage 1 verdict:** implied volatility and earnings timing both help, by
     0.032 bits together on top of market return, and the gain is in the spread
     only. Next: decide whether to pull news counts (the deferred stage 1 input), or
-    go to stage 2 (one-month target).
+    go to stage 2 (one-month target). Decided 2026-12-04: stage 2; news stays deferred.
+- **Stage 2 build (2026-12-04):**
+  - **One-month target** (`src/m5_stage2.py`): for stock and day *t*,
+    log(P<sub>t+21</sub>/P<sub>t</sub>) divided by σ<sub>t+1</sub>·√21 (the tokeniser's
+    own past-only volatility forecast), clipped and binned like the daily tokens.
+    The input sequence is unchanged (daily tokens plus extra columns); position *t*
+    is trained and scored against the one-month token of *t*, read from the output
+    at *t* itself. A row has no target when its 21 days leave the series or cross
+    into another split, so no train target uses validation returns and no
+    validation target uses test returns. Intervals resample whole calendar months.
+  - **Inputs,** each known at the close of *t*:
+    - revisions: change in the FY1 mean EPS estimate over 21 and 63 trading days,
+      divided by the close; estimate taken as of *t*−1; the 5 days after a
+      fiscal-year-end report are left out, because FY1 rolls to the next year
+      there; plus log number of estimates;
+    - surprise: last report's surprise (signed log of the percent, and
+      actual − estimate over the close), from the day after the report;
+    - short interest: % of float, change since the last release, days to cover;
+      each release enters 14 calendar days after its settlement date;
+    - fundamentals: revenue growth on the year and return on assets, from the
+      day after the original announcement.
+  - **Grid** (`run_m4b.py --set m5s2`, 3 seeds): returns only; stage 1 set
+    (market, implied volatility, earnings timing); stage 1 plus each of revisions,
+    surprise, short interest; stage 1 plus all three; that set shuffled; and all
+    plus fundamentals. The linear model runs the same arms
+    (`linear_m5.py --target m21 --all`).
+  - **Screen first** (decided 2026-12-04): the linear model runs all 8 arms; the
+    GPT runs only the 4 arms the conclusion needs (returns only, stage 1 set, stage
+    1 plus revisions, surprise and short interest, and that set shuffled), 12 runs.
+    An input gets GPT runs of its own only if the screen shows a gain.
+  - **Linear screen** (validation, one-month target; intervals resample whole
+    months; the "paired" column compares the same rows against the reference arm):
+
+    | Inputs | Linear Δ [95%] | Paired gain [95%] | Reference |
+    |---|---|---|---|
+    | Returns summary only | 0.007 [−0.013, 0.028] | — | |
+    | Stage 1 set | 0.039 [−0.001, 0.072] | +0.032 [+0.007, +0.051] | returns only |
+    | Stage 1 + revisions | 0.040 | +0.0014 [−0.001, +0.005] | stage 1 |
+    | Stage 1 + surprise | 0.041 | +0.0024 [−0.001, +0.007] | stage 1 |
+    | Stage 1 + short interest | 0.041 | +0.0024 [−0.000, +0.006] | stage 1 |
+    | Stage 1 + all three | 0.041 | +0.0017 [−0.001, +0.005] | stage 1 |
+    | Stage 1 + all three, shuffled | 0.005 | −0.002 [−0.012, +0.005] | returns only |
+    | Stage 1 + all three + fundamentals | 0.041 | +0.0000 [−0.003, +0.003] | stage 1 + all three |
+
+    - Returns alone tell the linear model nothing about the one-month return
+      (Δ 0.007, interval includes 0). The stage 1 set gains 0.032, again from the
+      size of the move: implied volatility tracks how wide the month will be.
+    - None of the stage 2 inputs passes: each adds 0.001–0.002 bits with an
+      interval that includes 0, and fundamentals add nothing on top. Sign accuracy
+      is 0.597 in every arm, the same as always guessing "up".
+    - So no extra GPT runs: only the core 12. If the GPT shows a gain from the
+      three together, single-input runs would follow to find which one.
+  - **GPT results** (one-month target, validation, 3 seeds; gain paired by seed,
+    seed range in brackets):
+
+    | Inputs | GPT Δ (s.d.) | Gain | Reference | Linear Δ |
+    |---|---|---|---|---|
+    | Returns only | 0.034 (0.004) | — | | 0.007 |
+    | Stage 1 set | 0.070 (0.005) | +0.036 [+0.028, +0.046] | returns only | 0.039 |
+    | Stage 1 + revisions, surprise, short interest | 0.073 (0.003) | +0.003 [−0.006, +0.010] | stage 1 | 0.041 |
+    | same, shuffled | 0.039 (0.002) | +0.005 [+0.004, +0.008] | returns only | 0.005 |
+
+    - The three slow inputs fail in the GPT too: +0.003 bits, inside the seed
+      spread (s.d. 0.003–0.005, larger than for the daily target because
+      neighbouring one-month targets overlap and there is less to learn from).
+      So no single-input runs.
+    - Unlike the linear model, the GPT gets something from returns alone (0.034
+      vs 0.007): it reads the stock's volatility regime from 256 days of context,
+      which a 21-day horizon makes matter more.
+    - The stage 1 set gains +0.036, the same size as on the daily target, and
+      again it is spread: sign accuracy is at or below the 0.597 of always
+      guessing "up" in every run.
+    - The shuffled control keeps +0.005 (stage 1: +0.0005). Shuffling within a
+      stock keeps the stock's own typical level of each slow input (its usual
+      implied volatility, number of analysts, short interest), which says how
+      wide its month tends to be. That is stock character, not timing.
+    - Overfitting: with extra inputs the best validation loss comes at step
+      750–1,750 of 3,000 (returns only: 2,250–2,750). The one-month target has far
+      fewer independent samples than its 6.8M rows suggest.
+  - **Market-relative target** (`m21x`, added 2026-12-04): the raw one-month
+    return is mostly the market's move, which no stock-level signal predicts,
+    while revisions, surprises and short interest are known for predicting a
+    stock against other stocks. So the same screen was rerun on the 21-day return
+    minus the equal-weighted mean of all stocks that day (same scaling and bins;
+    `python src/m5_stage2.py --target m21x <datasets>` adds it to built datasets).
+
+    | Inputs (linear, relative target) | Linear Δ [95%] | Paired gain [95%] | Reference |
+    |---|---|---|---|
+    | Returns summary only | 0.010 [−0.013, 0.034] | — | |
+    | Stage 1 set | 0.053 [0.017, 0.085] | +0.043 [+0.023, +0.060] | returns only |
+    | Stage 1 + revisions | 0.053 | +0.0002 [−0.001, +0.001] | stage 1 |
+    | Stage 1 + surprise | 0.054 | +0.0010 [−0.000, +0.003] | stage 1 |
+    | Stage 1 + short interest | 0.055 | **+0.0026 [+0.0005, +0.0056]** | stage 1 |
+    | Stage 1 + all three | 0.054 | +0.0016 [−0.000, +0.004] | stage 1 |
+    | Stage 1 + all three, shuffled | 0.006 | −0.004 [−0.007, −0.001] | returns only |
+    | Stage 1 + all three + fundamentals | 0.055 | +0.0000 [−0.001, +0.001] | stage 1 + all three |
+
+    - Short interest is the only input whose interval clears 0, just, and it is
+      one of five tested. Its gain is spread again: days to cover correlates with
+      the size of the relative move (+0.09 on validation, +0.04 on train), not
+      with its sign (+0.003).
+    - The documented direction effects show up but are tiny in bits. On train,
+      stocks in the top fifth of 63-day revisions beat the bottom fifth by 0.05
+      standard deviations of the monthly relative move (roughly 0.4% a month);
+      on validation the gap is about zero. Return on assets and revenue growth
+      point the right way in both periods (+0.04 to +0.09). A mean shift of a few
+      hundredths of a standard deviation is worth well under 0.001 bits, so Δ in
+      bits cannot see effects of the size the literature reports. They would
+      need a ranking measure (rank correlation of forecast mean with outcome).
+    - GPT check queued: stage 1 set with and without short interest on the
+      relative target, 3 seeds each (`run_m4b.py --set m5s2x --arms s1,s1_short`).
 
 ### M6 — Tokeniser sweep: bins, quantiles, clipping
 

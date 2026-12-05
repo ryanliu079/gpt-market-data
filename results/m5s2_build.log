@@ -1,0 +1,10 @@
+sp500_v256_m5s2 train: 6,808,035 m21 targets
+sp500_v256_m5s2 train: 6,834,523 tokens, 6,515,934 windows
+sp500_v256_m5s2 val: 524,162 m21 targets
+sp500_v256_m5s2 val: 540,034 tokens, 350,209 windows
+val coverage: {'has_iv': 0.833, 'has_earn': 0.983, 'has_est': 0.984, 'has_surp': 0.976, 'has_short': 0.878, 'has_fund': 0.996}
+sp500_v256_m5s2_fshuf0 train: 6,808,035 m21 targets
+sp500_v256_m5s2_fshuf0 train: 6,834,523 tokens, 6,515,934 windows
+sp500_v256_m5s2_fshuf0 val: 524,162 m21 targets
+sp500_v256_m5s2_fshuf0 val: 540,034 tokens, 350,209 windows
+val coverage: {'has_iv': 0.833, 'has_earn': 0.983, 'has_est': 0.984, 'has_surp': 0.976, 'has_short': 0.878, 'has_fund': 0.996}

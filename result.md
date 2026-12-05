@@ -1,6 +1,6 @@
-# Results so far (M0–M4)
+# Results so far (M0–M5)
 
-Last updated 2026-12-02. All numbers are from the validation period (2019–21).
+Last updated 2026-12-05. All numbers are from the validation period (2019–21).
 The test period (2022 onward) has not been touched.
 
 ## The headline
@@ -96,6 +96,61 @@ tokens, which makes H₀ easier to beat. Against a histogram of 2005–18 traini
 data only, the real runs gain 0.028 to 0.031 bits. (That baseline cannot be used
 for the shuffled runs, because shuffling mixes the training years together.)
 
+## Extra inputs (M4b and M5)
+
+Each extra input enters the GPT as a small vector added to the day's token
+embedding, starting at zero. Every input on day *t* uses only data known at the
+close of *t*, and each has tests that fail if a later value leaks in. A linear
+model (a softmax over the 256 bins with linear logits) gets the same inputs and
+is scored the same way. Gains below are against the returns-only model with
+the same seed, mean of 3 seeds.
+
+**Tomorrow's token (M4b, M5 stage 1).**
+
+| Inputs added | GPT gain (bits) | Linear gain |
+|---|---|---|
+| Market return | +0.012 | +0.000 |
+| + implied volatility | +0.028 | +0.023 |
+| + earnings timing | +0.019 | +0.008 |
+| + both | **+0.032** | +0.026 |
+| + both, shuffled in time (control) | +0.0005 | +0.002 |
+| 12-1 momentum | −0.002 | |
+
+**Next month's return (M5 stage 2).** Target: the 21-day return scaled by the
+same volatility forecast and binned the same way. Intervals resample whole
+months, because neighbouring 21-day windows overlap.
+
+| Inputs | GPT gain | Linear gain [95%] |
+|---|---|---|
+| Stage 1 set (market, implied volatility, earnings timing) | +0.036 | +0.032 [+0.007, +0.051] |
+| + estimate revisions, earnings surprise, short interest | +0.003 (seed range −0.006 to +0.010) | +0.002 [−0.001, +0.005] |
+| + fundamentals (revenue growth, return on assets) | | +0.000 |
+
+**6. Inputs that predict the size of the move help; inputs known for predicting
+its direction do not show up.** Implied volatility is the market's own forecast
+of how wide the next move will be, and it carries almost all the gain on both
+targets. Sign accuracy never moves: 53% for tomorrow, 59.7% for next month,
+exactly what always guessing "up" scores. This was the expectation going in.
+
+**7. The slow signals were a fair test and came out null at this resolution.**
+Revisions, surprises and short interest are documented to predict a stock's
+return relative to other stocks over the following months. Against the raw
+monthly return, which is mostly the market's move, they added nothing. Against
+a market-relative target, only short interest cleared zero (+0.0026 bits,
+interval +0.0005 to +0.0056, one of five inputs tested), and its gain is spread
+again: days to cover tracks how large the stock's relative move will be, not
+its sign. The direction effects are visible in the raw data but tiny: on train,
+stocks in the top fifth of 63-day revisions beat the bottom fifth by about 0.05
+standard deviations of the monthly relative move, and on validation by about
+zero. A mean shift that small is worth well under 0.001 bits, so a bits-per-token
+measure cannot see effects of the size the literature reports.
+
+**8. The transformer's edge is in reading returns, not in weighing inputs.**
+It beats the linear model by 0.03–0.04 bits in every arm, but extra inputs add
+about the same amount to both. On the monthly target the GPT gets 0.034 bits
+from returns alone where the linear model gets 0.007: 256 days of context tell
+it the stock's volatility regime.
+
 ## What this does not show
 
 - **Nothing about the test period.** Everything here is validation. Model and
@@ -112,6 +167,12 @@ for the shuffled runs, because shuffling mixes the training years together.)
   parameters and data.
 - **One shuffle.** The control used three training seeds but a single shuffled
   copy of the data.
+- **Implied volatility and short interest exist only for stocks still listed
+  today** (from 2006 and 2000). Their gains are measured on a universe with
+  survivorship in it.
+- **Earnings timing uses past report dates only.** LSEG has no historical
+  scheduled dates. A ceiling using actual dates adds another 0.011 bits on the
+  daily target.
 - **No interval on the gap itself.** The 0.036 is a difference of two means; I
   compared it with seed noise and with each run's own interval, but did not
   compute a joint interval.
@@ -134,4 +195,4 @@ for the shuffled runs, because shuffling mixes the training years together.)
 - Every run, including the ETF and control runs: `results/runs.jsonl`
 - Per-run training log and loss curve: `results/runs/<name>/`
 - Token histogram for the ETF set: `results/tokeniser/etf_v256_hist.png`
-- Milestones and status: `plan.md`
+- Milestones and status, with every M4b and M5 table: `plan.md`

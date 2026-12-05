@@ -7,6 +7,11 @@ histogram and against the recent-train histogram (2005 on), each with a
 95% interval from resampling whole dates.
 
     uv run python src/evaluate_aux.py --out_dir out/m4b_mkt_mom_s1 --tokens sp500_v256
+
+A checkpoint trained on the one-month target (M5 stage 2, target 'm21') is
+scored on every validation row that has such a target, from the model output
+at that row itself (its input includes day t). Neighbouring one-month targets
+overlap, so its intervals resample whole calendar months instead of dates.
 """
 
 import argparse
@@ -36,11 +41,24 @@ def load_model(out_dir, device):
 
 
 @torch.no_grad()
-def score_split(model, toks_all, feats_all, df, split, block_size, stride, device, batch_size=256):
+def score_split(model, toks_all, feats_all, df, split, block_size, stride, device, batch_size=256,
+                y_all=None):
+    """Score each target once. Returns (rows, log2 p of the target, P(up)).
+
+    Daily (y_all None): row p is predicted from the output at p-1.
+    One-month (y_all given, -1 = none): row p's target y_all[p] is predicted
+    from the output at p. Both use the same windows: a scored position q reads
+    the output at q-1, and for the one-month target q stands for row q-1.
+    """
     jobs, offset = [], 0
+    targets_all = toks_all if y_all is None else y_all
+    shift = 0 if y_all is None else 1
     for _, g in df.groupby(SERIES_KEYS, sort=False):
         n = len(g)
         is_target = (g["split"] == split).to_numpy()
+        if y_all is not None:
+            has = is_target & (y_all[offset:offset + n] >= 0)
+            is_target = np.concatenate([[False], has[:-1]])  # position q scores row q-1
         for a, hi, lo in plan_windows(is_target, block_size, stride):
             jobs.append((offset, a, hi, lo, is_target))
         offset += n
@@ -64,8 +82,8 @@ def score_split(model, toks_all, feats_all, df, split, block_size, stride, devic
             pos = np.arange(lo, hi + 1)
             pos = pos[is_target[pos]]
             j = pos - a - 1
-            rows.append(o + pos)
-            logp.append(lsm[k, j, toks_all[o + pos]] / LN2)
+            rows.append(o + pos - shift)
+            logp.append(lsm[k, j, targets_all[o + pos - shift]] / LN2)
             p_up.append(np.exp(lsm[k, j, half:]).sum(axis=-1))
     rows = np.concatenate(rows)
     order = np.argsort(rows)
@@ -80,6 +98,8 @@ def evaluate(out_dir, tokens: str, split: str = "val", stride: int = 32, device:
     df = load_tokens(tokens)
     toks = df["token"].to_numpy(np.int64)
     data_dir = ROOT / "data" / ckpt["dataset"]
+    target = ckpt.get("target", "")
+    y_all = np.load(data_dir / f"all_y_{target}.npy").astype(np.int64) if target else None
     feats = None
     if ckpt["aux_cols"]:
         if (data_dir / "all_aux.npy").exists():
@@ -92,11 +112,17 @@ def evaluate(out_dir, tokens: str, split: str = "val", stride: int = 32, device:
         assert len(feats) == len(df)
 
     rows, logp_model, p_up = score_split(model, toks, feats, df, split, ckpt["model_args"]["block_size"],
-                                         stride, device)
+                                         stride, device, y_all=y_all)
     vocab = ckpt["model_args"]["vocab_size"]
-    tok, dates = toks[rows], df["date"].to_numpy()[rows]
-    train = df[df["split"] == "train"]
-    out = {"split": split, "tokens_scored": int(len(rows)),
+    dates = df["date"].to_numpy()[rows]
+    if y_all is None:
+        tok, base_tok = toks[rows], df["token"].to_numpy()
+    else:
+        tok, base_tok = y_all[rows], y_all
+        dates = dates.astype("datetime64[M]")  # overlapping targets: resample whole months
+    is_tr = (df["split"] == "train").to_numpy() & (base_tok >= 0)
+    train = df[is_tr].assign(token=base_tok[is_tr])
+    out = {"split": split, "target": target or "next", "tokens_scored": int(len(rows)),
            "tokens_in_split": int((df["split"] == split).sum()), "dates": int(len(np.unique(dates))),
            "aux_features": ckpt["aux_features"], "ckpt_iter": int(ckpt["iter_num"])}
     for tag, base in [("", train["token"].to_numpy()),
@@ -119,7 +145,7 @@ def evaluate(out_dir, tokens: str, split: str = "val", stride: int = 32, device:
                 base_cols = pickle.load(fh)["aux_features"]
             base_all = np.load(base_dir / "all_aux.npy", mmap_mode="r")
             logp_hist = histogram_logp(train["token"].to_numpy(), vocab)[tok]
-            for flag in [c for c in ("has_iv", "has_earn") if c in base_cols]:
+            for flag in [c for c in ("has_iv", "has_earn", "has_est", "has_short") if c in base_cols]:
                 m = np.asarray(base_all[rows, base_cols.index(flag)]) > 0.5
                 gain = (logp_model - logp_hist)[m]
                 lo, hi = cluster_bootstrap_ci(gain, dates[m])

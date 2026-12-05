@@ -1,0 +1,82 @@
+{
+  "name": "m5s2xlin_s1_all_fund",
+  "milestone": "M5",
+  "target": "m21x",
+  "started": "2026-12-04T23:44:19",
+  "commit": "7a7fcdf+dirty",
+  "model": "linear",
+  "tokens": "sp500_v256_m5s2",
+  "aux_features": "mkt,iv_rv,iv_term,iv_chg,has_iv,earn_since,earn_due,has_earn,rev21,rev63,n_est,has_est,surp_pct,surp_px,has_surp,short_pct,short_chg,dtc,has_short,sales_g,roa,has_fund",
+  "epochs": 5,
+  "lr": 0.003,
+  "batch": 8192,
+  "seed": 0,
+  "status": "ok",
+  "eval": {
+    "split": "val",
+    "target": "m21x",
+    "tokens_scored": 524162,
+    "aux_features": [
+      "mkt",
+      "iv_rv",
+      "iv_term",
+      "iv_chg",
+      "has_iv",
+      "earn_since",
+      "earn_due",
+      "has_earn",
+      "rev21",
+      "rev63",
+      "n_est",
+      "has_est",
+      "surp_pct",
+      "surp_px",
+      "has_surp",
+      "short_pct",
+      "short_chg",
+      "dtc",
+      "has_short",
+      "sales_g",
+      "roa",
+      "has_fund"
+    ],
+    "model": "linear softmax",
+    "delta_bits": 0.0545,
+    "delta_ci95": [
+      0.0204,
+      0.0862
+    ],
+    "delta_recent_bits": 0.0527,
+    "delta_recent_ci95": [
+      0.0186,
+      0.0825
+    ],
+    "delta_has_iv_bits": 0.0622,
+    "delta_has_iv_ci95": [
+      0.0243,
+      0.0974
+    ],
+    "delta_has_earn_bits": 0.0553,
+    "delta_has_earn_ci95": [
+      0.0208,
+      0.0873
+    ],
+    "delta_has_est_bits": 0.055,
+    "delta_has_est_ci95": [
+      0.0206,
+      0.0871
+    ],
+    "delta_has_short_bits": 0.0593,
+    "delta_has_short_ci95": [
+      0.0217,
+      0.0934
+    ],
+    "delta_has_fund_bits": 0.0547,
+    "delta_has_fund_ci95": [
+      0.0205,
+      0.0866
+    ],
+    "sign_acc_model": 0.5096
+  },
+  "seconds": 25.0
+}

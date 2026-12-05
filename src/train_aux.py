@@ -9,6 +9,8 @@ not affected. Takes the same config files:
         --dataset=sp500_v256_aux --aux_features=mkt,mom --out_dir=out/m4b_x
 
 aux_features='' trains the returns-only model through the same code path.
+target='m21' (M5 stage 2) trains on the one-month target instead of the next
+token: position t is scored against {split}_y_m21.bin[t], with -1 ignored.
 """
 
 import math
@@ -27,6 +29,7 @@ from model_aux import GPTAux, GPTAuxConfig
 out_dir = 'out/m4b'
 dataset = 'sp500_v256_aux'
 aux_features = 'mkt,mom'
+target = ''  # '' = next token; 'm21' = one-month target
 eval_interval = 250
 eval_iters = 100
 log_interval = 250
@@ -69,6 +72,11 @@ print(f"aux features: {names or 'none (returns only)'}")
 
 data = {s: np.memmap(os.path.join(data_dir, f'{s}.bin'), dtype=np.uint16, mode='r') for s in ['train', 'val']}
 aux = {s: np.load(os.path.join(data_dir, f'{s}_aux.npy'), mmap_mode='r') for s in ['train', 'val']}
+ytarget = None
+if target:
+    ytarget = {s: np.memmap(os.path.join(data_dir, f'{s}_y_{target}.bin'), dtype=np.int16, mode='r')
+               for s in ['train', 'val']}
+    print(f"target: {target}")
 starts = {s: np.load(os.path.join(data_dir, f'{s}_starts_b{block_size}.npy')) for s in ['train', 'val']}
 gen = torch.Generator().manual_seed(seed)
 
@@ -76,7 +84,10 @@ gen = torch.Generator().manual_seed(seed)
 def get_batch(split):
     ix = starts[split][torch.randint(len(starts[split]), (batch_size,), generator=gen).numpy()]
     x = torch.stack([torch.from_numpy(data[split][i:i + block_size].astype(np.int64)) for i in ix])
-    y = torch.stack([torch.from_numpy(data[split][i + 1:i + 1 + block_size].astype(np.int64)) for i in ix])
+    if ytarget is None:
+        y = torch.stack([torch.from_numpy(data[split][i + 1:i + 1 + block_size].astype(np.int64)) for i in ix])
+    else:
+        y = torch.stack([torch.from_numpy(ytarget[split][i:i + block_size].astype(np.int64)) for i in ix])
     a = None
     if cols:
         a = torch.stack([torch.from_numpy(np.asarray(aux[split][i:i + block_size][:, cols])) for i in ix]).to(device)
@@ -124,7 +135,7 @@ for iter_num in range(max_iters + 1):
             best_val_loss = losses['val']
             torch.save({'model': model.state_dict(), 'model_args': model_args, 'iter_num': iter_num,
                         'best_val_loss': best_val_loss, 'config': config, 'aux_features': names,
-                        'aux_cols': cols, 'dataset': dataset},
+                        'aux_cols': cols, 'dataset': dataset, 'target': target},
                        os.path.join(out_dir, 'ckpt.pt'))
     if iter_num == max_iters:
         break

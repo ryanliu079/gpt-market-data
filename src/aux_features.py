@@ -13,6 +13,13 @@ Feature groups:
     earn    time since the last earnings report (M5 stage 1).
     oracle  earnings on day t or t+1 from ACTUAL dates: not leak-free, a ceiling
             only (see m5_features.py).
+    rev, surp, short, fund
+            estimate revisions, earnings surprise, short interest and
+            fundamentals (M5 stage 2; see m5_stage2.py).
+
+--target m21 also writes the one-month target (m5_stage2.month_target):
+{split}_y_m21.bin (int16, -1 where there is no target) aligned with
+{split}.bin, and all_y_m21.npy for the full token table.
 
 Continuous features are standardised with their train-split mean and std,
 clipped to [-5, 5], and missing values are set to 0 (the train mean); 0/1
@@ -27,6 +34,8 @@ Usage (from the repo root):
     uv run python src/aux_features.py --tokens sp500_v256                      # M4b: mkt, mom
     uv run python src/aux_features.py --tokens sp500_v256 --groups mkt mom iv earn oracle --name m5
     uv run python src/aux_features.py ... --shuffle-seed 0                     # control
+    uv run python src/aux_features.py --tokens sp500_v256 \
+        --groups mkt iv earn rev surp short fund --name m5s2 --target m21     # stage 2
 
 Output: data/<tokens>_<name>[_fshuf<seed>]/ with train.bin, val.bin and window
 starts as dataset.py writes them, {split}_aux.npy (one float32 row per token of
@@ -50,7 +59,7 @@ FEATURES = ["mkt", "mom"]  # the M4b set, kept as the default
 MOM_LONG, MOM_SKIP, MOM_MIN = 252, 21, 126
 CLIP = 5.0
 DATE_FEATURES = {"mkt"}                      # one value per date, same for every stock
-FLAGS = {"has_iv", "has_earn", "earn_next"}  # 0/1, not standardised
+FLAGS = {"has_iv", "has_earn", "earn_next", "has_est", "has_surp", "has_short", "has_fund"}  # 0/1, kept as is
 
 
 def market_return(df: pd.DataFrame) -> pd.Series:
@@ -70,7 +79,7 @@ def momentum(df: pd.DataFrame) -> pd.Series:
 
 def compute_features(df: pd.DataFrame, groups=("mkt", "mom"), tokens: str | None = None) -> pd.DataFrame:
     """Raw (unstandardised) features, one row per token row of df."""
-    unknown = set(groups) - {"mkt", "mom", "iv", "earn", "oracle"}
+    unknown = set(groups) - {"mkt", "mom", "iv", "earn", "oracle", "rev", "surp", "short", "fund"}
     if unknown:
         raise ValueError(f"unknown feature groups {sorted(unknown)}")
     parts = []
@@ -85,6 +94,10 @@ def compute_features(df: pd.DataFrame, groups=("mkt", "mom"), tokens: str | None
         from m5_features import EARN_COLS, ORACLE_COLS, earnings_features
         keep = (EARN_COLS if "earn" in groups else []) + (ORACLE_COLS if "oracle" in groups else [])
         parts.append(earnings_features(df)[keep])
+    for g in ("rev", "surp", "short", "fund"):
+        if g in groups:
+            from m5_stage2 import STAGE2
+            parts.append(STAGE2[g](df))
     return pd.concat(parts, axis=1)
 
 
@@ -121,7 +134,7 @@ def shuffle_features(df: pd.DataFrame, feats: pd.DataFrame, seed: int) -> pd.Dat
 
 
 def build(tokens_name: str, block_size: int, shuffle_seed: int | None,
-          groups=("mkt", "mom"), name: str = "aux") -> str:
+          groups=("mkt", "mom"), name: str = "aux", target: str = "") -> str:
     df = load_tokens(tokens_name)
     with open(ROOT / "data" / tokens_name / "meta.pkl", "rb") as f:
         vocab_size = pickle.load(f)["vocab_size"]
@@ -133,6 +146,12 @@ def build(tokens_name: str, block_size: int, shuffle_seed: int | None,
         feats = shuffle_features(df, feats, shuffle_seed)
         out_name += f"_fshuf{shuffle_seed}"
     cols = list(feats.columns)
+    y = None
+    if target in ("m21", "m21x"):
+        from m5_stage2 import month_target
+        y = month_target(df, tokens_name, relative=(target == "m21x"))[1]
+    elif target:
+        raise ValueError(f"unknown target {target!r}")
 
     out = ROOT / "data" / out_name
     out.mkdir(parents=True, exist_ok=True)
@@ -143,13 +162,20 @@ def build(tokens_name: str, block_size: int, shuffle_seed: int | None,
         tokens.tofile(out / f"{split}.bin")
         np.save(out / f"{split}_starts_b{block_size}.npy", starts)
         np.save(out / f"{split}_aux.npy", aux)
+        if y is not None:
+            ys = y[(df["split"] == split).to_numpy()].astype(np.int16)
+            ys.tofile(out / f"{split}_y_{target}.bin")
+            print(f"{out_name} {split}: {int((ys >= 0).sum()):,} {target} targets")
         print(f"{out_name} {split}: {len(tokens):,} tokens, {len(starts):,} windows")
     np.save(out / "all_aux.npy", feats[cols].to_numpy(np.float32))
+    if y is not None:
+        np.save(out / f"all_y_{target}.npy", y.astype(np.int16))
     val = (df["split"] == "val").to_numpy()
     print("val coverage:", {c: round(float(feats.loc[val, c].mean()), 3) for c in cols if c in FLAGS})
     with open(out / "meta.pkl", "wb") as f:
         pickle.dump({"vocab_size": vocab_size, "tokens": tokens_name, "aux_features": cols,
-                     "groups": list(groups), "shuffle_seed": shuffle_seed, "base": base}, f)
+                     "groups": list(groups), "shuffle_seed": shuffle_seed, "base": base,
+                     "target": target}, f)
     return out_name
 
 
@@ -160,8 +186,9 @@ def main():
     p.add_argument("--groups", nargs="+", default=["mkt", "mom"])
     p.add_argument("--name", default="aux")
     p.add_argument("--shuffle-seed", type=int, default=None)
+    p.add_argument("--target", default="", choices=["", "m21", "m21x"], help="also write a one-month target")
     a = p.parse_args()
-    build(a.tokens, a.block_size, a.shuffle_seed, a.groups, a.name)
+    build(a.tokens, a.block_size, a.shuffle_seed, a.groups, a.name, a.target)
 
 
 if __name__ == "__main__":

@@ -51,7 +51,25 @@ M5_ARMS = {
     "mkt_iv_earn_fshuf": (f"mkt,{IV},{EARN}", "m5_fshuf0"),
     "oracle": (f"mkt,{IV},{EARN},earn_next", "m5"),  # ceiling only: uses actual report dates
 }
-SETS = {"m4b": ARMS, "m5": M5_ARMS}
+# M5 stage 2 (--set m5s2): one-month target. Build both datasets first with
+#   aux_features.py --groups mkt iv earn rev surp short fund --name m5s2 --target m21 [--shuffle-seed 0]
+S1 = f"mkt,{IV},{EARN}"
+REV, SURP, SHORT, FUND = "rev21,rev63,n_est,has_est", "surp_pct,surp_px,has_surp", \
+    "short_pct,short_chg,dtc,has_short", "sales_g,roa,has_fund"
+S2_ARMS = {
+    "none": ("", "m5s2"),
+    "s1": (S1, "m5s2"),
+    "s1_rev": (f"{S1},{REV}", "m5s2"),
+    "s1_surp": (f"{S1},{SURP}", "m5s2"),
+    "s1_short": (f"{S1},{SHORT}", "m5s2"),
+    "s1_all": (f"{S1},{REV},{SURP},{SHORT}", "m5s2"),
+    "s1_all_fshuf": (f"{S1},{REV},{SURP},{SHORT}", "m5s2_fshuf0"),
+    "s1_all_fund": (f"{S1},{REV},{SURP},{SHORT},{FUND}", "m5s2"),
+}
+# --set m5s2x: the same arms on the market-relative one-month target. Add it to
+# both datasets with: python src/m5_stage2.py --target m21x sp500_v256_m5s2 sp500_v256_m5s2_fshuf0
+SETS = {"m4b": ARMS, "m5": M5_ARMS, "m5s2": S2_ARMS, "m5s2x": S2_ARMS}
+SET_OVERRIDES = {"m5s2": ["--target=m21"], "m5s2x": ["--target=m21x"]}
 
 
 def git_commit() -> str:
@@ -68,7 +86,7 @@ def run_one(name, tokens, feats, suffix, config, overrides, device):
     out_dir = f"out/{name}"
     cmd = [sys.executable, str(SRC / "train_aux.py"), config, f"--out_dir={out_dir}",
            f"--dataset={dataset}", f"--aux_features={feats}", f"--device={device}", *overrides]
-    record = {"name": name, "milestone": name.split("_")[0].upper(), "started": dt.datetime.now().isoformat(timespec="seconds"),
+    record = {"name": name, "milestone": name.split("_")[0].upper().replace("M5S2X", "M5").replace("M5S2", "M5"), "started": dt.datetime.now().isoformat(timespec="seconds"),
               "commit": git_commit(), "config": config, "tokens": dataset, "aux_features": feats,
               "overrides": overrides, "status": "failed"}
     curve, tail, t0 = [], [], time.time()
@@ -135,7 +153,8 @@ def main():
             if a.dry_run:
                 print(name, feats or "(none)", f"{a.tokens}_{suffix}")
                 continue
-            run_one(name, a.tokens, feats, suffix, a.config, [f"--seed={seed}", *a.overrides], a.device)
+            run_one(name, a.tokens, feats, suffix, a.config,
+                    [f"--seed={seed}", *SET_OVERRIDES.get(a.set, []), *a.overrides], a.device)
 
 
 if __name__ == "__main__":

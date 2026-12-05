@@ -1,0 +1,891 @@
+[m5s2_none_s1] step 0: train loss 5.5680, val loss 5.5705
+[m5s2_none_s1] step 250: train loss 4.9108, val loss 4.8847
+[m5s2_none_s1] step 500: train loss 4.8951, val loss 4.8781
+[m5s2_none_s1] step 750: train loss 4.8734, val loss 4.8771
+[m5s2_none_s1] step 1000: train loss 4.8669, val loss 4.8812
+[m5s2_none_s1] step 1250: train loss 4.8587, val loss 4.8724
+[m5s2_none_s1] step 1500: train loss 4.8546, val loss 4.8764
+[m5s2_none_s1] step 1750: train loss 4.8504, val loss 4.8749
+[m5s2_none_s1] step 2000: train loss 4.8436, val loss 4.8744
+[m5s2_none_s1] step 2250: train loss 4.8438, val loss 4.8721
+[m5s2_none_s1] step 2500: train loss 4.8390, val loss 4.8729
+[m5s2_none_s1] step 2750: train loss 4.8326, val loss 4.8646
+[m5s2_none_s1] step 3000: train loss 4.8382, val loss 4.8713
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [],
+  "ckpt_iter": 2750,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0355,
+  "delta_ci95": [
+    0.0035,
+    0.0656
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0309,
+  "delta_recent_ci95": [
+    -0.0014,
+    0.0602
+  ],
+  "delta_has_iv_bits": 0.0356,
+  "delta_has_iv_ci95": [
+    0.0024,
+    0.0669
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.036,
+  "delta_has_earn_ci95": [
+    0.004,
+    0.0661
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0359,
+  "delta_has_est_ci95": [
+    0.0038,
+    0.0658
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0343,
+  "delta_has_short_ci95": [
+    0.0008,
+    0.0656
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 7.0255,
+  "sign_acc_model": 0.5868,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_s1_s1] step 0: train loss 5.5680, val loss 5.5705
+[m5s2_s1_s1] step 250: train loss 4.9027, val loss 4.8497
+[m5s2_s1_s1] step 500: train loss 4.8941, val loss 4.8443
+[m5s2_s1_s1] step 750: train loss 4.8832, val loss 4.8427
+[m5s2_s1_s1] step 1000: train loss 4.8820, val loss 4.8435
+[m5s2_s1_s1] step 1250: train loss 4.8770, val loss 4.8442
+[m5s2_s1_s1] step 1500: train loss 4.8702, val loss 4.8460
+[m5s2_s1_s1] step 1750: train loss 4.8655, val loss 4.8514
+[m5s2_s1_s1] step 2000: train loss 4.8626, val loss 4.8587
+[m5s2_s1_s1] step 2250: train loss 4.8567, val loss 4.8538
+[m5s2_s1_s1] step 2500: train loss 4.8528, val loss 4.8509
+[m5s2_s1_s1] step 2750: train loss 4.8454, val loss 4.8488
+[m5s2_s1_s1] step 3000: train loss 4.8503, val loss 4.8505
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn"
+  ],
+  "ckpt_iter": 750,
+  "H0_bits": 7.061,
+  "delta_bits": 0.069,
+  "delta_ci95": [
+    0.0278,
+    0.1015
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0644,
+  "delta_recent_ci95": [
+    0.0232,
+    0.0967
+  ],
+  "delta_has_iv_bits": 0.0781,
+  "delta_has_iv_ci95": [
+    0.0334,
+    0.1131
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.0701,
+  "delta_has_earn_ci95": [
+    0.0289,
+    0.1027
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.07,
+  "delta_has_est_ci95": [
+    0.0288,
+    0.1025
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0735,
+  "delta_has_short_ci95": [
+    0.0276,
+    0.1085
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 6.992,
+  "sign_acc_model": 0.5974,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_s1_all_s1] step 0: train loss 5.5680, val loss 5.5705
+[m5s2_s1_all_s1] step 250: train loss 4.9007, val loss 4.8471
+[m5s2_s1_all_s1] step 500: train loss 4.8898, val loss 4.8431
+[m5s2_s1_all_s1] step 750: train loss 4.8685, val loss 4.8433
+[m5s2_s1_all_s1] step 1000: train loss 4.8648, val loss 4.8389
+[m5s2_s1_all_s1] step 1250: train loss 4.8544, val loss 4.8461
+[m5s2_s1_all_s1] step 1500: train loss 4.8490, val loss 4.8421
+[m5s2_s1_all_s1] step 1750: train loss 4.8422, val loss 4.8556
+[m5s2_s1_all_s1] step 2000: train loss 4.8361, val loss 4.8642
+[m5s2_s1_all_s1] step 2250: train loss 4.8311, val loss 4.8530
+[m5s2_s1_all_s1] step 2500: train loss 4.8237, val loss 4.8648
+[m5s2_s1_all_s1] step 2750: train loss 4.8152, val loss 4.8623
+[m5s2_s1_all_s1] step 3000: train loss 4.8192, val loss 4.8636
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn",
+    "rev21",
+    "rev63",
+    "n_est",
+    "has_est",
+    "surp_pct",
+    "surp_px",
+    "has_surp",
+    "short_pct",
+    "short_chg",
+    "dtc",
+    "has_short"
+  ],
+  "ckpt_iter": 1000,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0751,
+  "delta_ci95": [
+    0.0469,
+    0.1022
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0705,
+  "delta_recent_ci95": [
+    0.0424,
+    0.0968
+  ],
+  "delta_has_iv_bits": 0.0822,
+  "delta_has_iv_ci95": [
+    0.0513,
+    0.1109
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.076,
+  "delta_has_earn_ci95": [
+    0.0478,
+    0.103
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0758,
+  "delta_has_est_ci95": [
+    0.0477,
+    0.1028
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0788,
+  "delta_has_short_ci95": [
+    0.048,
+    0.1074
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 6.9859,
+  "sign_acc_model": 0.5974,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_s1_all_fshuf_s1] step 0: train loss 5.5680, val loss 5.5705
+[m5s2_s1_all_fshuf_s1] step 250: train loss 4.9112, val loss 4.8866
+[m5s2_s1_all_fshuf_s1] step 500: train loss 4.9017, val loss 4.8785
+[m5s2_s1_all_fshuf_s1] step 750: train loss 4.8811, val loss 4.8813
+[m5s2_s1_all_fshuf_s1] step 1000: train loss 4.8762, val loss 4.8817
+[m5s2_s1_all_fshuf_s1] step 1250: train loss 4.8694, val loss 4.8734
+[m5s2_s1_all_fshuf_s1] step 1500: train loss 4.8636, val loss 4.8752
+[m5s2_s1_all_fshuf_s1] step 1750: train loss 4.8611, val loss 4.8739
+[m5s2_s1_all_fshuf_s1] step 2000: train loss 4.8515, val loss 4.8684
+[m5s2_s1_all_fshuf_s1] step 2250: train loss 4.8515, val loss 4.8691
+[m5s2_s1_all_fshuf_s1] step 2500: train loss 4.8467, val loss 4.8694
+[m5s2_s1_all_fshuf_s1] step 2750: train loss 4.8401, val loss 4.8594
+[m5s2_s1_all_fshuf_s1] step 3000: train loss 4.8454, val loss 4.8688
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn",
+    "rev21",
+    "rev63",
+    "n_est",
+    "has_est",
+    "surp_pct",
+    "surp_px",
+    "has_surp",
+    "short_pct",
+    "short_chg",
+    "dtc",
+    "has_short"
+  ],
+  "ckpt_iter": 2750,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0392,
+  "delta_ci95": [
+    0.0051,
+    0.0713
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0346,
+  "delta_recent_ci95": [
+    -0.0006,
+    0.0659
+  ],
+  "delta_has_iv_bits": 0.0396,
+  "delta_has_iv_ci95": [
+    0.0022,
+    0.0738
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.0397,
+  "delta_has_earn_ci95": [
+    0.0056,
+    0.0719
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0396,
+  "delta_has_est_ci95": [
+    0.0055,
+    0.0718
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0382,
+  "delta_has_short_ci95": [
+    0.0005,
+    0.0729
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 7.0218,
+  "sign_acc_model": 0.5923,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_none_s2] step 0: train loss 5.5682, val loss 5.5693
+[m5s2_none_s2] step 250: train loss 4.9145, val loss 4.8825
+[m5s2_none_s2] step 500: train loss 4.9063, val loss 4.8793
+[m5s2_none_s2] step 750: train loss 4.8897, val loss 4.8845
+[m5s2_none_s2] step 1000: train loss 4.8789, val loss 4.8781
+[m5s2_none_s2] step 1250: train loss 4.8763, val loss 4.8793
+[m5s2_none_s2] step 1500: train loss 4.8717, val loss 4.8745
+[m5s2_none_s2] step 1750: train loss 4.8610, val loss 4.8706
+[m5s2_none_s2] step 2000: train loss 4.8568, val loss 4.8745
+[m5s2_none_s2] step 2250: train loss 4.8552, val loss 4.8693
+[m5s2_none_s2] step 2500: train loss 4.8547, val loss 4.8753
+[m5s2_none_s2] step 2750: train loss 4.8529, val loss 4.8756
+[m5s2_none_s2] step 3000: train loss 4.8474, val loss 4.8694
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [],
+  "ckpt_iter": 2250,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0368,
+  "delta_ci95": [
+    0.0139,
+    0.0606
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0322,
+  "delta_recent_ci95": [
+    0.0086,
+    0.0556
+  ],
+  "delta_has_iv_bits": 0.0368,
+  "delta_has_iv_ci95": [
+    0.0125,
+    0.0617
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.0373,
+  "delta_has_earn_ci95": [
+    0.0145,
+    0.061
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0372,
+  "delta_has_est_ci95": [
+    0.0143,
+    0.0608
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0356,
+  "delta_has_short_ci95": [
+    0.0107,
+    0.0604
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 7.0242,
+  "sign_acc_model": 0.5925,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_s1_s2] step 0: train loss 5.5682, val loss 5.5693
+[m5s2_s1_s2] step 250: train loss 4.9031, val loss 4.8522
+[m5s2_s1_s2] step 500: train loss 4.8909, val loss 4.8493
+[m5s2_s1_s2] step 750: train loss 4.8822, val loss 4.8496
+[m5s2_s1_s2] step 1000: train loss 4.8694, val loss 4.8422
+[m5s2_s1_s2] step 1250: train loss 4.8665, val loss 4.8529
+[m5s2_s1_s2] step 1500: train loss 4.8626, val loss 4.8454
+[m5s2_s1_s2] step 1750: train loss 4.8508, val loss 4.8409
+[m5s2_s1_s2] step 2000: train loss 4.8474, val loss 4.8571
+[m5s2_s1_s2] step 2250: train loss 4.8416, val loss 4.8569
+[m5s2_s1_s2] step 2500: train loss 4.8387, val loss 4.8659
+[m5s2_s1_s2] step 2750: train loss 4.8386, val loss 4.8755
+[m5s2_s1_s2] step 3000: train loss 4.8291, val loss 4.8748
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn"
+  ],
+  "ckpt_iter": 1750,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0649,
+  "delta_ci95": [
+    0.0326,
+    0.0945
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0603,
+  "delta_recent_ci95": [
+    0.0269,
+    0.0902
+  ],
+  "delta_has_iv_bits": 0.0711,
+  "delta_has_iv_ci95": [
+    0.0367,
+    0.1032
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.0658,
+  "delta_has_earn_ci95": [
+    0.0335,
+    0.0953
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0656,
+  "delta_has_est_ci95": [
+    0.0334,
+    0.0952
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0677,
+  "delta_has_short_ci95": [
+    0.0325,
+    0.0997
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 6.9961,
+  "sign_acc_model": 0.5813,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_s1_all_s2] step 0: train loss 5.5682, val loss 5.5693
+[m5s2_s1_all_s2] step 250: train loss 4.9040, val loss 4.8476
+[m5s2_s1_all_s2] step 500: train loss 4.8919, val loss 4.8502
+[m5s2_s1_all_s2] step 750: train loss 4.8802, val loss 4.8476
+[m5s2_s1_all_s2] step 1000: train loss 4.8687, val loss 4.8410
+[m5s2_s1_all_s2] step 1250: train loss 4.8649, val loss 4.8466
+[m5s2_s1_all_s2] step 1500: train loss 4.8616, val loss 4.8404
+[m5s2_s1_all_s2] step 1750: train loss 4.8502, val loss 4.8383
+[m5s2_s1_all_s2] step 2000: train loss 4.8463, val loss 4.8530
+[m5s2_s1_all_s2] step 2250: train loss 4.8425, val loss 4.8500
+[m5s2_s1_all_s2] step 2500: train loss 4.8414, val loss 4.8644
+[m5s2_s1_all_s2] step 2750: train loss 4.8410, val loss 4.8632
+[m5s2_s1_all_s2] step 3000: train loss 4.8322, val loss 4.8587
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn",
+    "rev21",
+    "rev63",
+    "n_est",
+    "has_est",
+    "surp_pct",
+    "surp_px",
+    "has_surp",
+    "short_pct",
+    "short_chg",
+    "dtc",
+    "has_short"
+  ],
+  "ckpt_iter": 1750,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0747,
+  "delta_ci95": [
+    0.0458,
+    0.1029
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0701,
+  "delta_recent_ci95": [
+    0.0404,
+    0.0978
+  ],
+  "delta_has_iv_bits": 0.0816,
+  "delta_has_iv_ci95": [
+    0.0511,
+    0.1121
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.0758,
+  "delta_has_earn_ci95": [
+    0.047,
+    0.104
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0756,
+  "delta_has_est_ci95": [
+    0.0468,
+    0.1038
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0775,
+  "delta_has_short_ci95": [
+    0.046,
+    0.1079
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 6.9863,
+  "sign_acc_model": 0.5887,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_s1_all_fshuf_s2] step 0: train loss 5.5682, val loss 5.5693
+[m5s2_s1_all_fshuf_s2] step 250: train loss 4.9151, val loss 4.8821
+[m5s2_s1_all_fshuf_s2] step 500: train loss 4.9088, val loss 4.8841
+[m5s2_s1_all_fshuf_s2] step 750: train loss 4.8929, val loss 4.8870
+[m5s2_s1_all_fshuf_s2] step 1000: train loss 4.8797, val loss 4.8775
+[m5s2_s1_all_fshuf_s2] step 1250: train loss 4.8768, val loss 4.8792
+[m5s2_s1_all_fshuf_s2] step 1500: train loss 4.8715, val loss 4.8733
+[m5s2_s1_all_fshuf_s2] step 1750: train loss 4.8607, val loss 4.8696
+[m5s2_s1_all_fshuf_s2] step 2000: train loss 4.8571, val loss 4.8702
+[m5s2_s1_all_fshuf_s2] step 2250: train loss 4.8551, val loss 4.8663
+[m5s2_s1_all_fshuf_s2] step 2500: train loss 4.8544, val loss 4.8694
+[m5s2_s1_all_fshuf_s2] step 2750: train loss 4.8523, val loss 4.8707
+[m5s2_s1_all_fshuf_s2] step 3000: train loss 4.8466, val loss 4.8637
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn",
+    "rev21",
+    "rev63",
+    "n_est",
+    "has_est",
+    "surp_pct",
+    "surp_px",
+    "has_surp",
+    "short_pct",
+    "short_chg",
+    "dtc",
+    "has_short"
+  ],
+  "ckpt_iter": 3000,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0412,
+  "delta_ci95": [
+    0.0147,
+    0.0671
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0366,
+  "delta_recent_ci95": [
+    0.0096,
+    0.0622
+  ],
+  "delta_has_iv_bits": 0.0417,
+  "delta_has_iv_ci95": [
+    0.0128,
+    0.0698
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.0416,
+  "delta_has_earn_ci95": [
+    0.015,
+    0.0676
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0414,
+  "delta_has_est_ci95": [
+    0.0148,
+    0.0674
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0405,
+  "delta_has_short_ci95": [
+    0.0111,
+    0.0685
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 7.0198,
+  "sign_acc_model": 0.5869,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_none_s1337] step 0: train loss 5.5679, val loss 5.5683
+[m5s2_none_s1337] step 250: train loss 4.9117, val loss 4.8881
+[m5s2_none_s1337] step 500: train loss 4.8894, val loss 4.8850
+[m5s2_none_s1337] step 750: train loss 4.8832, val loss 4.8825
+[m5s2_none_s1337] step 1000: train loss 4.8679, val loss 4.8771
+[m5s2_none_s1337] step 1250: train loss 4.8593, val loss 4.8784
+[m5s2_none_s1337] step 1500: train loss 4.8546, val loss 4.8767
+[m5s2_none_s1337] step 1750: train loss 4.8500, val loss 4.8687
+[m5s2_none_s1337] step 2000: train loss 4.8439, val loss 4.8715
+[m5s2_none_s1337] step 2250: train loss 4.8391, val loss 4.8768
+[m5s2_none_s1337] step 2500: train loss 4.8383, val loss 4.8695
+[m5s2_none_s1337] step 2750: train loss 4.8371, val loss 4.8686
+[m5s2_none_s1337] step 3000: train loss 4.8381, val loss 4.8740
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [],
+  "ckpt_iter": 2750,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0299,
+  "delta_ci95": [
+    -0.003,
+    0.0596
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0253,
+  "delta_recent_ci95": [
+    -0.0087,
+    0.0553
+  ],
+  "delta_has_iv_bits": 0.0307,
+  "delta_has_iv_ci95": [
+    -0.0029,
+    0.0613
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.0304,
+  "delta_has_earn_ci95": [
+    -0.0024,
+    0.06
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0303,
+  "delta_has_est_ci95": [
+    -0.0025,
+    0.0598
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0294,
+  "delta_has_short_ci95": [
+    -0.0051,
+    0.0603
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 7.0311,
+  "sign_acc_model": 0.5829,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_s1_s1337] step 0: train loss 5.5679, val loss 5.5683
+[m5s2_s1_s1337] step 250: train loss 4.8961, val loss 4.8491
+[m5s2_s1_s1337] step 500: train loss 4.8813, val loss 4.8517
+[m5s2_s1_s1337] step 750: train loss 4.8807, val loss 4.8533
+[m5s2_s1_s1337] step 1000: train loss 4.8604, val loss 4.8333
+[m5s2_s1_s1337] step 1250: train loss 4.8514, val loss 4.8570
+[m5s2_s1_s1337] step 1500: train loss 4.8434, val loss 4.8552
+[m5s2_s1_s1337] step 1750: train loss 4.8361, val loss 4.8469
+[m5s2_s1_s1337] step 2000: train loss 4.8303, val loss 4.8560
+[m5s2_s1_s1337] step 2250: train loss 4.8225, val loss 4.8768
+[m5s2_s1_s1337] step 2500: train loss 4.8182, val loss 4.8829
+[m5s2_s1_s1337] step 2750: train loss 4.8164, val loss 4.8990
+[m5s2_s1_s1337] step 3000: train loss 4.8154, val loss 4.8951
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn"
+  ],
+  "ckpt_iter": 1000,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0756,
+  "delta_ci95": [
+    0.0336,
+    0.1089
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.071,
+  "delta_recent_ci95": [
+    0.0286,
+    0.1045
+  ],
+  "delta_has_iv_bits": 0.0831,
+  "delta_has_iv_ci95": [
+    0.0379,
+    0.1187
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.0765,
+  "delta_has_earn_ci95": [
+    0.0345,
+    0.11
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0763,
+  "delta_has_est_ci95": [
+    0.0344,
+    0.1097
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0794,
+  "delta_has_short_ci95": [
+    0.0336,
+    0.1151
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 6.9854,
+  "sign_acc_model": 0.5973,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_s1_all_s1337] step 0: train loss 5.5679, val loss 5.5683
+[m5s2_s1_all_s1337] step 250: train loss 4.8999, val loss 4.8487
+[m5s2_s1_all_s1337] step 500: train loss 4.8900, val loss 4.8580
+[m5s2_s1_all_s1337] step 750: train loss 4.8905, val loss 4.8549
+[m5s2_s1_all_s1337] step 1000: train loss 4.8775, val loss 4.8401
+[m5s2_s1_all_s1337] step 1250: train loss 4.8735, val loss 4.8482
+[m5s2_s1_all_s1337] step 1500: train loss 4.8672, val loss 4.8429
+[m5s2_s1_all_s1337] step 1750: train loss 4.8643, val loss 4.8463
+[m5s2_s1_all_s1337] step 2000: train loss 4.8577, val loss 4.8431
+[m5s2_s1_all_s1337] step 2250: train loss 4.8530, val loss 4.8558
+[m5s2_s1_all_s1337] step 2500: train loss 4.8507, val loss 4.8531
+[m5s2_s1_all_s1337] step 2750: train loss 4.8484, val loss 4.8579
+[m5s2_s1_all_s1337] step 3000: train loss 4.8475, val loss 4.8551
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn",
+    "rev21",
+    "rev63",
+    "n_est",
+    "has_est",
+    "surp_pct",
+    "surp_px",
+    "has_surp",
+    "short_pct",
+    "short_chg",
+    "dtc",
+    "has_short"
+  ],
+  "ckpt_iter": 1000,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0695,
+  "delta_ci95": [
+    0.0192,
+    0.1064
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0649,
+  "delta_recent_ci95": [
+    0.0146,
+    0.1013
+  ],
+  "delta_has_iv_bits": 0.0776,
+  "delta_has_iv_ci95": [
+    0.0253,
+    0.1161
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.0705,
+  "delta_has_earn_ci95": [
+    0.0199,
+    0.1074
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0703,
+  "delta_has_est_ci95": [
+    0.0198,
+    0.1073
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0732,
+  "delta_has_short_ci95": [
+    0.0201,
+    0.1122
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 6.9915,
+  "sign_acc_model": 0.5974,
+  "sign_acc_majority": 0.5974
+}
+[m5s2_s1_all_fshuf_s1337] step 0: train loss 5.5679, val loss 5.5683
+[m5s2_s1_all_fshuf_s1337] step 250: train loss 4.9132, val loss 4.8895
+[m5s2_s1_all_fshuf_s1337] step 500: train loss 4.9018, val loss 4.8878
+[m5s2_s1_all_fshuf_s1337] step 750: train loss 4.8923, val loss 4.8852
+[m5s2_s1_all_fshuf_s1337] step 1000: train loss 4.8783, val loss 4.8818
+[m5s2_s1_all_fshuf_s1337] step 1250: train loss 4.8695, val loss 4.8795
+[m5s2_s1_all_fshuf_s1337] step 1500: train loss 4.8637, val loss 4.8778
+[m5s2_s1_all_fshuf_s1337] step 1750: train loss 4.8604, val loss 4.8710
+[m5s2_s1_all_fshuf_s1337] step 2000: train loss 4.8536, val loss 4.8680
+[m5s2_s1_all_fshuf_s1337] step 2250: train loss 4.8481, val loss 4.8702
+[m5s2_s1_all_fshuf_s1337] step 2500: train loss 4.8477, val loss 4.8647
+[m5s2_s1_all_fshuf_s1337] step 2750: train loss 4.8450, val loss 4.8621
+[m5s2_s1_all_fshuf_s1337] step 3000: train loss 4.8475, val loss 4.8682
+number of parameters: 0.82M
+{
+  "split": "val",
+  "target": "m21",
+  "tokens_scored": 524162,
+  "tokens_in_split": 540034,
+  "dates": 36,
+  "aux_features": [
+    "mkt",
+    "iv_rv",
+    "iv_term",
+    "iv_chg",
+    "has_iv",
+    "earn_since",
+    "earn_due",
+    "has_earn",
+    "rev21",
+    "rev63",
+    "n_est",
+    "has_est",
+    "surp_pct",
+    "surp_px",
+    "has_surp",
+    "short_pct",
+    "short_chg",
+    "dtc",
+    "has_short"
+  ],
+  "ckpt_iter": 2750,
+  "H0_bits": 7.061,
+  "delta_bits": 0.0379,
+  "delta_ci95": [
+    0.0056,
+    0.0679
+  ],
+  "H0_recent_bits": 7.0564,
+  "delta_recent_bits": 0.0333,
+  "delta_recent_ci95": [
+    0.0004,
+    0.0626
+  ],
+  "delta_has_iv_bits": 0.0384,
+  "delta_has_iv_ci95": [
+    0.0033,
+    0.0706
+  ],
+  "tokens_has_iv": 436910,
+  "delta_has_earn_bits": 0.0385,
+  "delta_has_earn_ci95": [
+    0.0061,
+    0.0685
+  ],
+  "tokens_has_earn": 515044,
+  "delta_has_est_bits": 0.0383,
+  "delta_has_est_ci95": [
+    0.0059,
+    0.0684
+  ],
+  "tokens_has_est": 515778,
+  "delta_has_short_bits": 0.0372,
+  "delta_has_short_ci95": [
+    0.0014,
+    0.0694
+  ],
+  "tokens_has_short": 460890,
+  "H_model_bits": 7.0231,
+  "sign_acc_model": 0.5939,
+  "sign_acc_majority": 0.5974
+}
