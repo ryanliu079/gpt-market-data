@@ -15,7 +15,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Done |
-| M7 | Scaling, calibration, generation, attention | Week 5 | |
+| M7 | Scaling, calibration, generation, attention | Week 5 | Reversal probe and M5 IC re-score done |
 | M8 | Final numbers and write-up | Week 6 | |
 | M9 | Path B (optional) | If time | |
 
@@ -131,10 +131,35 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   | Shuffled | 2 | 6.9964 | +0.0505 | 0.0495 to 0.0514 |
 
   - **Gain from time ordering: 0.036 bits/token** (mean real H_θ 6.9603 vs
-    shuffled 6.9961, on identical validation tokens; H₀ = 7.0468). Seed standard
-    deviation is 0.0017 for real and 0.0002 for shuffled.
-  - The shuffled control is not zero: +0.051 bits comes from reading a stock's
-    general character (rate of unchanged closes, width of moves) off the context.
+    shuffled 6.9961; H₀ = 7.0468). Seed standard deviation is 0.0017 for real
+    and 0.0002 for shuffled.
+  - **Correction (2026-12-05):** the shuffled runs were scored on the shuffled
+    validation tokens (`tokens: sp500_v256_shuf0` in `results/runs.jsonl`).
+    Scored on the real tokens, the same rows as the real model, the shuffled
+    model gets 6.9918, so the paired time gain is **0.032 [0.028, 0.036]**
+    (seeds 0.032, 0.030, 0.033). That is the headline from now on.
+  - **By year** (`src/per_year.py`; mean of 3 seeds; paired on real tokens):
+
+    | | 2019 | 2020 | 2021 |
+    |---|---|---|---|
+    | Time gain | 0.034 [0.030, 0.038] | 0.038 [0.029, 0.048] | 0.023 [0.018, 0.028] |
+    | Real model vs 2005+ histogram | 0.034 | 0.035 | 0.020 |
+    | Market-return gain (M4b) | 0.009 [0.005, 0.013] | 0.027 [0.013, 0.044] | 0.003 [−0.002, 0.007] |
+    | Reversal IC of predicted mean | 0.022 | 0.018 | 0.003 |
+    | Reversal IC of minus yesterday's z | 0.012 | 0.014 | 0.027 |
+
+    The time gain holds in the calm 2019, so it is not a crash artefact. The
+    market-return gain is mostly 2020, and the model's reversal lean fails in
+    2021. A second validation fold (train ≤ 2014, validate 2015–17) would test
+    the regime-dependent input results; not run.
+  - The shuffled control is not zero: +0.051 bits. It comes from the trading
+    era, not the stock: a histogram of 2005–18 train tokens alone, the same for
+    every stock, gains +0.057 [+0.055, +0.059] on the same rows. A per-stock
+    histogram of each stock's previous 256 tokens, shrunk towards it with the
+    smoothing fitted on train 2014–18, adds only 0.0004 more (checked
+    2026-12-05). So the shuffled model reads "modern market, few unchanged
+    closes" off its context, and slightly less well than the plain 2005+
+    histogram; stock-level character is not measurable here.
   - Sign of the move: model 53.0–53.1% vs 53.2% for the majority guess. No skill.
   - Validation loss was still falling slowly at step 3,000; runs are not fully
     converged.
@@ -497,6 +522,141 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   - a stylised-facts panel for real vs sampled paths (tails, autocorrelation of
     returns and of absolute returns);
   - attention maps for at least one head, with an interpretation.
+- **Reversal probe (done 2026-12-05).** Question: has the model learned
+  short-term reversal (stocks that fell yesterday rise slightly more than others
+  today) without being asked to? Cross-entropy cannot show it: an effect with
+  rank correlation ρ is worth about ρ²/(2 ln 2) bits, about 0.0003 bits at
+  ρ = 0.02, far below the seed spread of Δ. So direction is measured as a rank
+  correlation across stocks on each date (IC), averaged over dates.
+  - **Built:** `src/probe_reversal.py` (results in `results/probe/reversal.json`).
+    For each M4/M4b checkpoint, on validation:
+    - the predicted mean, Σ p<sub>i</sub> × bin centre;
+    - a linear probe on the last hidden state (after `ln_f`), fitted on train
+      rows 2014–18 to predict tomorrow's rank among that day's stocks;
+    - the same probe on the stock's own last 21 z values as a baseline.
+    The shuffled-control models are run on the real tokens like the others.
+    Targets that would reach into the next split are dropped; the test split
+    is never scored.
+  - **Plain signals** (validation, IC with tomorrow's z; 756 dates):
+    minus yesterday's z +0.017 (t 2.7, 95% +0.005 to +0.030); minus the 5-day
+    sum +0.012 (t 1.9); probe on 21 lags as ranks +0.011 (t 1.9); probe on 21
+    lags as levels −0.001. Reversal shows in ranks, not levels: in a pooled
+    regression yesterday's z gets almost no weight, because large moves tend
+    not to reverse.
+  - **Result** (mean of seeds 1, 2, 1337; seed range in brackets; one IC has a
+    standard error of about 0.006 from date sampling):
+
+    | | Returns only (M4) | + market return (M4b) | Shuffled control |
+    |---|---|---|---|
+    | IC of predicted mean, tomorrow | 0.014 [0.013, 0.014] | 0.017 [0.016, 0.018] | 0.007 [0.006, 0.008] |
+    | IC of predicted mean, next 5 days | 0.016 | 0.020 | 0.013 |
+    | IC of hidden-state probe, tomorrow | 0.022 [0.020, 0.023] | 0.021 [0.021, 0.021] | 0.009 [0.007, 0.011] |
+    | Correlation of predicted mean with −1-day / −5-day return | +0.30 / +0.54 | +0.39 / +0.45 | −0.03 / −0.02 |
+    | Past 5-day return decoded from hidden state, R² | 0.47 | 0.37 | 0.06 |
+
+  - **Paired tests** (seed 1, differences of daily ICs on the same dates,
+    Newey–West t; daily ICs have lag-1 autocorrelation within ±0.08, so the
+    plain t values above stand):
+    - predicted mean − minus yesterday's z: −0.004 (t −0.6);
+    - hidden-state probe − predicted mean: +0.008 (t 2.1);
+    - hidden-state probe − minus yesterday's z: +0.005 (t 1.0);
+    - hidden-state probe − 21-lag rank probe: +0.011 (t 2.1);
+    - real hidden-state probe − shuffled one: +0.011 (t 3.8);
+    - + market predicted mean − returns-only predicted mean: +0.003 (t 1.1).
+  - **Reading:**
+    - The model learned reversal on its own. Its predicted mean leans against
+      the last week's move (correlation +0.54 with minus the 5-day return) and
+      ranks stocks about as well as the plain reversal signal does. The
+      shuffled-control model has no such lean (−0.02), so this comes from time
+      order.
+    - The hidden state holds more direction than the output uses: a linear
+      probe reads IC 0.022 against 0.014 for the predicted mean (t 2.1).
+      Cross-entropy barely rewards direction, so the output head has little
+      reason to carry it through. The probe does not beat plain reversal by a
+      clear margin (t 1.0).
+    - The shuffled control's predicted mean has an IC of its own (0.007,
+      t 3.5) that is unrelated to reversal (its daily ICs correlate 0.02 with
+      those of plain reversal). It reads something from the stock's mix of
+      returns in its context, not from their order; what exactly is not yet
+      checked.
+    - By year the lean is not stable: IC 0.022 in 2019, 0.018 in 2020, 0.003
+      in 2021, while plain reversal was strongest in 2021 (0.027); see the
+      per-year table under M4.
+    - Market return may add a little (0.017 vs 0.014), but not significantly
+      (t 1.1).
+    - Sign accuracy does not show any of this: an IC of 0.02 is far too weak to
+      move the share of correctly called days.
+    - Part of a one-day reversal in daily closes is bid-ask bounce, so this is a
+      statement about what the model learned, not about tradable returns.
+- **M5 re-scored by IC (done 2026-12-05).** M5 judged every input in bits,
+  which cannot see direction. `src/score_ic_m5.py` scores the raw M5 inputs and
+  all 39 M5 GPT checkpoints by IC instead (results in
+  `results/probe/m5_ic.json`). One-month t values are Newey–West with 25 lags.
+  A sector-relative reversal signal was also checked and dropped (below).
+  - **Tomorrow's move, stage 1 checkpoints** (validation, mean of 3 seeds, IC
+    of the predicted mean; gain is paired by date against returns only):
+
+    | Inputs | IC | Gain over returns only |
+    |---|---|---|
+    | Returns only | 0.014 | — |
+    | + market | 0.017 | +0.003 (t 1.4) |
+    | + market, implied volatility | **0.024** | **+0.010 (t 2.7)** |
+    | + market, earnings timing | 0.018 | +0.004 (t 1.9) |
+    | + market, implied volatility, earnings | 0.024 | +0.010 (t 2.6) |
+    | same, shuffled across dates | 0.016 | +0.002 (t 3.3) |
+    | Oracle (actual earnings dates; ceiling) | 0.024 | +0.010 (t 2.9) |
+
+  - **Raw inputs** (IC with tomorrow's z, rows where the input exists):
+
+    | Input | Train 2005–18 | Validation |
+    |---|---|---|
+    | Implied volatility over the tokeniser's forecast | 0.018 (t 8.0) | 0.019 (t 4.0) |
+    | Estimate revisions, 63 days | 0.011 (t 7.1) | 0.010 (t 2.2) |
+    | Return on assets | 0.010 (t 6.0) | 0.021 (t 3.6) |
+    | Revenue growth | 0.009 (t 5.2) | 0.013 (t 2.3) |
+    | Earnings surprise (%) | 0.003 (t 3.4) | 0.004 (t 1.6) |
+    | Short interest, % of float | −0.003 (t −1.9) | −0.013 (t −2.8) |
+    | Days to cover | −0.000 (t −0.1) | −0.002 (t −0.6) |
+
+  - **One-month target, stage 2 checkpoints** (validation, 736 dates, about 35
+    independent months; seed range in brackets):
+
+    | Inputs | Target | IC | Paired |
+    |---|---|---|---|
+    | Returns only | m21 | 0.029 [0.022, 0.034] | — |
+    | Stage 1 set | m21 | 0.040 [0.022, 0.055] | +0.011 (t 0.8) vs returns only |
+    | Stage 1 + revisions, surprise, short interest | m21 | 0.039 [0.026, 0.053] | −0.001 (t −0.3) vs stage 1 |
+    | same, shuffled | m21 | 0.074 [0.073, 0.075] | +0.045 (t 2.0) vs returns only |
+    | Stage 1 set | m21x | 0.023 [0.020, 0.026] | — |
+    | Stage 1 + short interest | m21x | 0.027 [0.024, 0.032] | +0.005 (t 0.5) |
+
+  - **Reading:**
+    - Implied volatility helps direction, not only spread: it lifts the IC of
+      the next-day forecast from 0.014 to 0.024, more than the hidden-state
+      probe reads from returns alone (0.022). M5 filed it under "spread only"
+      because sign accuracy did not move.
+    - Revisions, return on assets and revenue growth each rank stocks about as
+      well as reversal does, in train and in validation. M5's null for them was
+      partly the measure.
+    - The GPT did not pick that up: adding revisions, surprise and short
+      interest changes the one-month IC by −0.001. The information is in the
+      inputs, and cross-entropy gave the model no reason to use it. Same story
+      as the reversal probe; it argues for a loss that rewards direction.
+    - **Survivorship warning.** The shuffled one-month arm has the highest IC
+      (0.074). Shuffling keeps each stock's typical levels and its has-data
+      flags, and implied volatility and short interest exist only for stocks
+      still listed today, so the flags say which stocks survived. That is the
+      likely source, not yet confirmed. Treat every one-month IC here as
+      contaminated. Next-day ICs are much less affected (shuffled arm +0.002).
+      Fix the flags before trusting any one-month direction result.
+  - **Sector-relative reversal (checked, dropped).** TRBC economic sectors
+    pulled from LSEG for 1,290 of 1,293 names (`data/universe/sp500_sectors.parquet`,
+    not committed; GICS is missing for most delisted names). IC with tomorrow's z
+    of minus yesterday's stock-minus-sector return: 0.014 in train (same as
+    plain reversal, but steadier: t 10.3 vs 7.0) and 0.011 in validation, against
+    0.017 for plain reversal (difference −0.006, t −2.4). In 2019–21 the
+    sector's own move reversed too (IC 0.015; train 0.003), so removing it
+    loses signal. GICS sectors and industry groups agree. Not added to the GPT.
 
 ### M8 — Final numbers and write-up
 

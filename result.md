@@ -1,4 +1,4 @@
-# Results so far (M0–M6)
+# Results so far (M0–M6, M7 direction probes)
 
 Last updated 2026-12-05. All numbers are from the validation period (2019–21).
 The test period (2022 onward) has not been touched.
@@ -6,16 +6,26 @@ The test period (2022 onward) has not been touched.
 ## The headline
 
 A 0.82M-parameter GPT trained on tokenised daily returns of S&P 500 stocks
-predicts tomorrow's token **0.036 bits better when it is trained on returns in
-their real order than when the same returns are shuffled in time**. The model
-learns something from the sequence. It does not learn the direction of the move.
+predicts tomorrow's token **0.032 bits better when it is trained on returns in
+their real order than when the same returns are shuffled in time** (95%
+interval 0.028 to 0.036, both models scored on the same real validation
+tokens). The gain holds in each validation year, including the calm 2019. The model
+learns something from the sequence. It cannot call the direction of the move
+(sign accuracy equals always guessing "up"), though its forecasts do carry a
+weak short-term reversal that it learned unprompted (point 12).
 
 | | Bits per token |
 |---|---|
 | Histogram baseline H₀ (no memory) | 7.047 |
-| Model trained on shuffled returns | 6.996 |
+| Model trained on shuffled returns, scored on real tokens | 6.992 |
 | Model trained on real returns | 6.960 |
-| **Gain from time ordering** | **0.036** |
+| **Gain from time ordering** | **0.032** |
+
+The M4 runs first scored the shuffled model on the shuffled validation tokens
+(6.996, a gap of 0.036). Scored on the real tokens, the same rows as the real
+model, it does slightly better, because real recent context tells it a little
+more. The paired number, 0.032, is the one to quote; the table below keeps the
+original per-run scores.
 
 ## What we built
 
@@ -52,7 +62,9 @@ resampling whole dates, because stocks move together on the same day.
 | Shuffled | 2 | 6.9964 | +0.0505 | 0.0495 to 0.0514 |
 
 Mean model loss is 6.9603 for real and 6.9961 for shuffled. The spread across
-seeds is 0.0017 and 0.0002, so the 0.036 gap is about 20 times the seed noise.
+seeds is 0.0017 and 0.0002, so the gap is about 20 times the seed noise. (That
+gap is 0.036 with the shuffled model scored on shuffled tokens; paired on the
+real tokens it is 0.032, see the headline and "By year" below.)
 
 **Direction.** The model's "up or down" call is right 53.0–53.1% of the time.
 Always guessing the majority direction scores 53.2%.
@@ -60,8 +72,8 @@ Always guessing the majority direction scores 53.2%.
 ## How I read it
 
 **1. The model learned real temporal structure, and it is small.**
-0.036 bits out of 7 is half a percent. Put another way, the model's uncertainty
-about tomorrow's bin shrinks by about 2.5% (2^0.036 ≈ 1.025). That is the size
+0.032 bits out of 7 is under half a percent. Put another way, the model's
+uncertainty about tomorrow's bin shrinks by about 2% (2^0.032 ≈ 1.022). That is the size
 the brief expected: daily returns are close to unpredictable, and a result much
 larger than this would have been a reason to suspect a leak.
 
@@ -75,18 +87,51 @@ context can do better than that. M7 (calibration and attention) is where this
 gets tested directly, for example by checking that the predicted spread widens
 after large recent moves.
 
-**3. The shuffled control learned something too, and that is interesting in itself.**
+**3. The shuffled control learned something too, but it is the era, not the stock.**
 A model that never saw returns in their real order still beats the histogram by
-0.051 bits. It can only be doing this by reading the context as a bag of
-samples: this stock has many unchanged closes, or unusually wide moves, so
-predict accordingly. That is in-context learning of a distribution, with no
-gradient update, in a model with under a million parameters. It is a good
-example for the talk.
+0.051 bits. It reads the context as a bag of samples, and what the bag mostly
+tells it is which era it is in: the all-train histogram includes 1981–96, when
+14% of closes were unchanged, against 0.6% in validation (point 5). A histogram
+of 2005–18 train tokens alone, the same for every stock, gains 0.057 bits, a
+little more than the shuffled model. Giving each stock its own histogram of its
+previous 256 tokens adds only 0.0004 bits more: 256 samples spread over 256
+bins say almost nothing about one stock beyond the shared histogram. So this is
+in-context learning of a distribution, with no gradient update, but of the
+market's era rather than of each stock's character.
 
 **4. The plain Δ from the brief overstates the result, and the control is what fixes it.**
 Against the histogram alone the model gains 0.087 bits, but more than half of
 that is not about time at all. Reporting 0.087 as "what the model learned from
-market dynamics" would have been wrong. The honest number is 0.036.
+market dynamics" would have been wrong. The honest number is 0.032.
+
+## By year: is it just the 2020 crash?
+
+Validation split into its three years; mean of 3 seeds, bits per token; time
+gain is real minus shuffled model on the same real tokens, 95% interval from
+resampling dates.
+
+| | 2019 (calm) | 2020 (crash) | 2021 (rally) | All |
+|---|---|---|---|---|
+| **Time gain** | **0.034** [0.030, 0.038] | **0.038** [0.029, 0.048] | **0.023** [0.018, 0.028] | 0.032 [0.028, 0.036] |
+| Real model vs 2005+ histogram | 0.034 | 0.035 | 0.020 | 0.030 |
+| Shuffled model vs 2005+ histogram | 0.000 | −0.003 | −0.003 | −0.002 |
+| Gain from adding market return (M4b) | 0.009 [0.005, 0.013] | 0.027 [0.013, 0.044] | 0.003 [−0.002, 0.007] | 0.013 |
+| Sign accuracy, real model vs always "up" | 54.4% vs 54.9% | 52.1% vs 51.9% | 52.6% vs 52.8% | 53.1% vs 53.2% |
+| Reversal IC, model's predicted mean | 0.022 (t 2.7) | 0.018 (t 1.7) | 0.003 (t 0.3) | 0.014 |
+| Reversal IC, minus yesterday's return | 0.012 | 0.014 | 0.027 (t 2.2) | 0.018 |
+
+- **The headline is not a crash artefact.** The calm year 2019 gains as much
+  as 2020; 2021 gains less, but its interval is well clear of zero.
+- **Market return is mostly a crisis input.** Its gain is three times larger in
+  2020 than in 2019 and not measurable in 2021, so the pooled M4b figure leans
+  on 2020.
+- **The learned reversal is not stable across years.** The model's lean
+  against recent moves works in 2019–20 but not in 2021, the year plain
+  reversal was strongest (point 12).
+- **The shuffled model adds nothing beyond the 2005+ histogram in any year**
+  (point 3).
+
+Script: `src/per_year.py`.
 
 **5. Old data has a different texture.**
 Before 2001 US prices moved in steps of 1/8 and 1/16 of a dollar. In 1981–96,
@@ -188,17 +233,67 @@ bins expose more of each stock's histogram texture.
 shade better, a narrower clip and 1,024 bins a shade worse, and quantile bins
 make no difference.
 
+## Direction: the model learned reversal unprompted (M7 probe)
+
+Bits per token cannot see direction: a forecast whose ranking of stocks
+correlates ρ with the outcome gains only about ρ²/(2 ln 2) bits, roughly 0.0003
+at ρ = 0.02. So `src/probe_reversal.py` measures it directly, as the rank
+correlation across stocks on each date between a forecast and tomorrow's move
+(IC), on validation.
+
+| Forecast (mean of 3 seeds) | IC with tomorrow's move |
+|---|---|
+| Minus yesterday's return (plain short-term reversal) | 0.017 (95% 0.005 to 0.030) |
+| GPT's predicted mean, returns only | 0.014 |
+| GPT's predicted mean, + market return | 0.017 |
+| Linear probe on the GPT's last hidden state | 0.022 |
+| GPT trained on shuffled returns, predicted mean | 0.007 |
+
+**12. Trained only to predict the next token, the model picked up short-term
+reversal by itself.** Its predicted mean leans against the past week's move
+(correlation +0.54 with minus the 5-day return) and ranks stocks about as well
+as the plain reversal signal. The model trained on shuffled returns has no such
+lean, so it comes from the order of returns. A linear probe reads more
+direction from the hidden state than the output head uses (0.022 against
+0.014, paired t 2.1): the loss gives the head almost no reason to pass it on.
+It is not stable across years either: the model's lean works in 2019 and
+2020 (IC 0.022, 0.018) but not in 2021 (0.003), when plain reversal was at
+its strongest (0.027). None of this moves sign accuracy, and part of a one-day reversal in closing
+prices is bid-ask bounce, so it says nothing about trading. Details in
+`plan.md` under M7.
+
+**13. Scored by ranking, some M5 inputs do carry direction.** M5 judged every
+input in bits and found only spread. `src/score_ic_m5.py` re-scores the same
+checkpoints and inputs by IC.
+
+| Next-day forecast (GPT, mean of 3 seeds) | IC |
+|---|---|
+| Returns only | 0.014 |
+| + market, implied volatility | 0.024 (+0.010, t 2.7) |
+| + market, earnings timing | 0.018 (+0.004, t 1.9) |
+
+Implied volatility is the best direction input so far. On their own, estimate
+revisions, return on assets and revenue growth each have an IC of about 0.01
+with tomorrow's move, in train and in validation. But adding the slow inputs to
+the GPT on the one-month target changed its IC by −0.001: the information is
+there and cross-entropy gave the model no reason to use it. One warning: the
+one-month ICs are contaminated by survivorship (inputs that exist only for
+stocks still listed today tell the model who survived; the shuffled arm scores
+highest), so only the next-day numbers should be trusted. A sector-relative
+version of reversal was also tested and is no better than plain reversal.
+
 ## What this does not show
 
 - **Nothing about the test period.** Everything here is validation. Model and
   tokeniser choices will keep being made on validation, and the test set is
   evaluated once at the end.
-- **Nothing about trading.** A 0.036-bit improvement in predicting volatility-
+- **Nothing about trading.** A 0.032-bit improvement in predicting volatility-
   scaled bins says nothing about profit, and the direction result says there is
   no edge on sign.
-- **One validation period, and an unusual one.** 2019–21 contains the March 2020
-  crash, when volatility clustering was extreme. The gain may be smaller in
-  calmer years.
+- **One validation period.** 2019–21 contains the March 2020 crash. Split by
+  year the time gain holds in calm 2019 too (0.034), but input gains such as
+  market return depend on the regime ("By year" above). A second, earlier
+  validation fold would test the input results; it has not been run.
 - **One model size, not fully trained.** Validation loss was still falling
   slowly at step 3,000. The scaling sweep will show how the gain changes with
   parameters and data.
@@ -210,9 +305,9 @@ make no difference.
 - **Earnings timing uses past report dates only.** LSEG has no historical
   scheduled dates. A ceiling using actual dates adds another 0.011 bits on the
   daily target.
-- **No interval on the gap itself.** The 0.036 is a difference of two means; I
-  compared it with seed noise and with each run's own interval, but did not
-  compute a joint interval.
+- **The gap's interval is from one validation set.** The paired time gain
+  (0.032, interval 0.028 to 0.036) resamples dates; it does not cover a
+  different period or a different shuffle.
 
 ## Known data caveats
 
