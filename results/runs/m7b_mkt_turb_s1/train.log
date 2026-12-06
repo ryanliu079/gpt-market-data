@@ -1,0 +1,68 @@
+Overriding config with config/sp500_v256.py:
+# M4 headline run: the brief's starting model on S&P 500 (past and present) tokens.
+# The checkpoint kept is the one with the best validation loss.
+
+out_dir = 'out/sp500_v256'
+dataset = 'sp500_v256'
+
+eval_interval = 250
+eval_iters = 100
+log_interval = 250
+always_save_checkpoint = False
+wandb_log = False
+
+gradient_accumulation_steps = 1
+batch_size = 128
+block_size = 256
+
+n_layer = 4
+n_head = 4
+n_embd = 128
+dropout = 0.1
+
+learning_rate = 1e-3
+max_iters = 3000
+lr_decay_iters = 3000
+min_lr = 1e-4
+beta2 = 0.99
+warmup_iters = 100
+
+device = 'mps'
+dtype = 'float32'
+compile = False
+
+Overriding: out_dir = out/m7b_mkt_turb_s1
+Overriding: dataset = sp500_v256_m7b
+Overriding: aux_features = mkt,turb5,turb21
+Overriding: device = mps
+Overriding: seed = 1
+aux features: ['mkt', 'turb5', 'turb21']
+number of parameters: 0.82M
+num decayed parameter tensors: 19, with 852,352 parameters
+num non-decayed parameter tensors: 9, with 1,152 parameters
+using fused AdamW: False
+step 0: train loss 5.5408, val loss 5.5693
+iter 0: loss 5.5369, 6s
+step 250: train loss 4.5804, val loss 4.8432
+iter 250: loss 4.6273, 55s
+step 500: train loss 4.4473, val loss 4.8413
+iter 500: loss 4.4423, 104s
+step 750: train loss 4.3875, val loss 4.8311
+iter 750: loss 4.4208, 153s
+step 1000: train loss 4.3546, val loss 4.8312
+iter 1000: loss 4.4073, 202s
+step 1250: train loss 4.3395, val loss 4.8264
+iter 1250: loss 4.3063, 251s
+step 1500: train loss 4.3126, val loss 4.8272
+iter 1500: loss 4.3624, 300s
+step 1750: train loss 4.3124, val loss 4.8245
+iter 1750: loss 4.3057, 349s
+step 2000: train loss 4.2986, val loss 4.8231
+iter 2000: loss 4.3793, 398s
+step 2250: train loss 4.3149, val loss 4.8235
+iter 2250: loss 4.3285, 447s
+step 2500: train loss 4.2827, val loss 4.8242
+iter 2500: loss 4.4025, 496s
+step 2750: train loss 4.2874, val loss 4.8227
+iter 2750: loss 4.3357, 545s
+step 3000: train loss 4.2900, val loss 4.8217

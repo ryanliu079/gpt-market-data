@@ -1,0 +1,68 @@
+Overriding config with config/sp500_v256.py:
+# M4 headline run: the brief's starting model on S&P 500 (past and present) tokens.
+# The checkpoint kept is the one with the best validation loss.
+
+out_dir = 'out/sp500_v256'
+dataset = 'sp500_v256'
+
+eval_interval = 250
+eval_iters = 100
+log_interval = 250
+always_save_checkpoint = False
+wandb_log = False
+
+gradient_accumulation_steps = 1
+batch_size = 128
+block_size = 256
+
+n_layer = 4
+n_head = 4
+n_embd = 128
+dropout = 0.1
+
+learning_rate = 1e-3
+max_iters = 3000
+lr_decay_iters = 3000
+min_lr = 1e-4
+beta2 = 0.99
+warmup_iters = 100
+
+device = 'mps'
+dtype = 'float32'
+compile = False
+
+Overriding: out_dir = out/m7b_s1_turb_s2
+Overriding: dataset = sp500_v256_m7b
+Overriding: aux_features = mkt,iv_rv,iv_term,iv_chg,has_iv,earn_since,earn_due,has_earn,turb5,turb21
+Overriding: device = mps
+Overriding: seed = 2
+aux features: ['mkt', 'iv_rv', 'iv_term', 'iv_chg', 'has_iv', 'earn_since', 'earn_due', 'has_earn', 'turb5', 'turb21']
+number of parameters: 0.82M
+num decayed parameter tensors: 19, with 853,248 parameters
+num non-decayed parameter tensors: 9, with 1,152 parameters
+using fused AdamW: False
+step 0: train loss 5.5463, val loss 5.5676
+iter 0: loss 5.5496, 7s
+step 250: train loss 4.5570, val loss 4.8288
+iter 250: loss 4.5582, 56s
+step 500: train loss 4.4504, val loss 4.8223
+iter 500: loss 4.5299, 105s
+step 750: train loss 4.3808, val loss 4.8180
+iter 750: loss 4.3962, 154s
+step 1000: train loss 4.3544, val loss 4.8168
+iter 1000: loss 4.3848, 203s
+step 1250: train loss 4.3195, val loss 4.8170
+iter 1250: loss 4.4248, 252s
+step 1500: train loss 4.3078, val loss 4.8153
+iter 1500: loss 4.4042, 302s
+step 1750: train loss 4.3117, val loss 4.8132
+iter 1750: loss 4.4081, 351s
+step 2000: train loss 4.3015, val loss 4.8133
+iter 2000: loss 4.2492, 400s
+step 2250: train loss 4.2823, val loss 4.8108
+iter 2250: loss 4.2330, 449s
+step 2500: train loss 4.2873, val loss 4.8091
+iter 2500: loss 4.1819, 498s
+step 2750: train loss 4.2812, val loss 4.8089
+iter 2750: loss 4.2799, 547s
+step 3000: train loss 4.2732, val loss 4.8100

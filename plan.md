@@ -16,7 +16,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-06.
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Done |
 | M7 | Scaling, calibration, generation, attention | Week 5 | Done (14.3M shuffled control pending) |
-| M7b | Fix under-reaction in turbulent markets | After M7 | Steps 1 and 3 done; step 2 running |
+| M7b | Fix under-reaction in turbulent markets | After M7 | Done; the Covid crash is still under-predicted |
 | M8 | Final numbers and write-up | Week 6 | Benchmarks and freeze tooling done on validation; test not run |
 | M9 | Path B (optional) | If time | |
 
@@ -645,7 +645,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-06.
     after a +2σ day 1.11×; realised 1.79× and 1.29×. The asymmetry is learned,
     and both responses are too small (the same under-reaction as in M7b).
 
-### M7b — Fix the under-reaction in turbulent markets
+### M7b — Fix the under-reaction in turbulent markets (done)
 
 - **Goal:** make the predicted spread follow the market regime. M7 found that
   tail risk is ranked correctly but compressed, and that the model under-reacts
@@ -736,6 +736,61 @@ Each milestone has a pass/fail test. Status last updated 2026-12-06.
   `_fshuf0`, arms turb, mkt_turb, s1_turb, s1_turb_fshuf in
   `run_m4b.py --set m7b` (3 seeds). The M5 runs are the baselines: their
   shared columns are identical. Queued to start when the M7 scaling grid ends.
+- **Step 2 result (2026-12-06; `results/m7b_grid.log`, `results/m7b/regime.md`;
+  regime diagnostic on seed 1337, Δ as mean ± sd over seeds 1337, 1, 2).**
+
+  | Model | Δ (3 seeds) | Ratio by fifth, calm → turbulent | Feb–May 2020 | Δ, top fifth | Top-decile P(z<−2) pred / real |
+  |---|---|---|---|---|---|
+  | M4, returns only | 0.088 ± 0.002 | 0.83 / 0.88 / 0.98 / 1.10 / 1.41 | 1.66 | 0.095 | 0.048 / 0.066 |
+  | + turbulence | 0.103 ± 0.001 | 0.99 / 0.97 / 1.04 / 1.11 / 1.21 | 1.41 | 0.141 | 0.059 / 0.094 |
+  | + market return, turbulence | 0.107 ± 0.000 | 1.03 / 0.98 / 1.04 / 1.12 / 1.24 | 1.43 | 0.145 | 0.060 / 0.089 |
+  | M5 (market, implied vol, earnings) | 0.120 ± 0.001 | 0.97 / 0.89 / 0.98 / 1.04 / 1.25 | 1.54 | 0.156 | 0.074 / 0.096 |
+  | **M5 inputs + turbulence** | **0.123 ± 0.001** | 1.04 / 0.91 / 0.97 / 1.00 / 1.18 | 1.52 | 0.157 | **0.082 / 0.099** |
+  | same, inputs shuffled across dates | 0.087 ± 0.001 | 0.84 / 0.89 / 0.98 / 1.11 / 1.41 | 1.71 | 0.093 | 0.047 / 0.063 |
+
+  - Turbulence alone is worth +0.015 bits on top of returns, half of what the
+    full M5 input set gives, and it fixes the calm end of the regime curve
+    (0.83 → 0.99). On top of the M5 inputs it adds +0.003 (seed sd 0.001):
+    the market return and implied volatility already carry most of the regime.
+  - M5 inputs + turbulence has the best tail calibration so far: in its top
+    decile, P(|z| > 3) is 7.1% predicted against 6.9% realised (M4: 2.6% /
+    3.2%), and P(z < −2) 8.2% / 9.9%.
+  - The shuffled-input control loses everything (Δ 0.087, ratios back to
+    0.84 → 1.41): the gain is the regime information, not extra parameters.
+- **Regime T on top of each model** (`src/m7b_combined.py`,
+  `results/m7b/combined.md`; leave one year out as in step 3, so every row is
+  out of sample; change in bits with date-cluster intervals).
+
+  | Model | Δ, T = 1 → regime T | Change [95%] | Ratio by fifth with regime T | b with 2019 / 2020 / 2021 held out |
+  |---|---|---|---|---|
+  | M4 (step 3) | 0.0876 → 0.0949 | +0.0072 | 0.98 / 0.93 / 0.97 / 1.02 / 1.15 | 0.38 / 0.27 / 0.43 |
+  | 2.7M, returns only | 0.0934 → 0.0980 | +0.0047 [+0.0012, +0.0084] | 0.99 / 0.91 / 0.94 / 1.00 / 1.14 | 0.32 / 0.25 / 0.36 |
+  | + turbulence | 0.1025 → 0.1032 | +0.0007 [−0.0012, +0.0027] | **1.02 / 0.96 / 1.00 / 1.03 / 1.10** | 0.20 / 0.08 / 0.24 |
+  | M5 | 0.1205 → 0.1206 | +0.0000 [−0.0018, +0.0020] | 1.04 / 0.91 / 0.95 / 0.99 / 1.16 | 0.21 / 0.10 / 0.25 |
+  | M5 inputs + turbulence | 0.1225 → 0.1200 | −0.0025 [−0.0039, −0.0008] | 1.06 / 0.90 / 0.93 / 0.94 / 1.12 | 0.14 / 0.00 / 0.21 |
+
+  - A bigger model does not learn the regime by itself: the 2.7M model needs
+    nearly the same correction as M4 (b ≈ 0.3), and gains from it.
+  - Once a model sees market inputs, regime T stops paying in bits. What is
+    left for it to fix is learned from 2020 only: with 2020 held out, b is
+    0.00–0.10; with 2020 in the fit, 0.14–0.25. On the best model it costs
+    0.0025 bits out of sample.
+- **Against the done-when criteria** (best fix vs M4):
+  - ratio within 0.9–1.1 in every fifth: met only by returns + turbulence +
+    regime T (1.02 / 0.96 / 1.00 / 1.03 / 1.10). M5 inputs + turbulence stops
+    at 1.18 in the top fifth. **No model fixes Feb–May 2020** (1.35–1.54
+    against M4's 1.66): the crash itself stays under-predicted;
+  - top-decile tail reliability improves: yes, most for M5 inputs +
+    turbulence (P(|z| > 3) now calibrated; P(z < −2) 8.2% vs 9.9%);
+  - Δ in the top fifth rises with no overall loss: yes for every fix
+    (0.095 → 0.141–0.157);
+  - shuffled-input control loses the improvement: yes.
+- **Choice (pending the user, in `config/freeze_proposal.json`):** M5 inputs +
+  turbulence at T = 1 as the main model (best Δ, best tails, near-flat regime
+  curve), and returns + turbulence + regime T as the calibration-first variant
+  without the survivorship-affected implied-volatility input. M4 + regime T and
+  2.7M + regime T stay as the returns-only references. Status: M7b done except
+  the Covid crash, which the test period (2022 rate shock) will check again.
 
 ### M8 — Final numbers and write-up
 
@@ -880,9 +935,12 @@ Each milestone has a pass/fail test. Status last updated 2026-12-06.
     pooled medians and EWMA-t ν, saved by `m8_benchmark.py fit`. A refit gives
     identical validation forecasts.
   - `config/freeze_proposal.json`: a draft manifest with sha256 of every
-    checkpoint and parameter file. Model choices are pending the user: the
-    M7b fix (regime T for now, until step 2 results are in) and the size from
-    M7 (2.7M, which the M7 scaling result recommends).
+    checkpoint and parameter file. Model choices are pending the user. The
+    draft (updated after M7b step 2) has five GPTs: M4; M4 + regime T; 2.7M +
+    regime T; returns + turbulence + regime T; M5 inputs + turbulence. Regime T
+    parameters in the manifest are fitted on all of validation, so their
+    numbers in `results/final_val/` (dry run 2026-12-06) are in sample; the
+    leave-one-year-out numbers are in the M7b section.
   - `src/final_test.py`: one pass over a split.
     - It checks every hash before scoring.
     - On test it also needs `--unlock-test`, a committed and unchanged

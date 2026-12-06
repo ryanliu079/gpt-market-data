@@ -216,6 +216,37 @@ size curve, this suggests daily returns alone hold about 0.095 bits per token
 of predictable structure for a model like this, and the 2.7M model already
 takes nearly all of it. The 2.7M model is the size proposed for the final test.
 
+## Fixing the under-reaction in turbulent markets (M7b)
+
+The M4 model's predicted spread is flat across market regimes while realised
+variance moves by a factor of 1.7: it over-predicts in calm markets and
+under-predicts in turbulent ones (realised ÷ predicted variance 0.83 in the
+calmest fifth of days, 1.41 in the most turbulent). It sees one stock's
+history only, so it cannot know the whole market is in turmoil.
+
+| Fix | Δ | Realised ÷ predicted, calm → turbulent |
+|---|---|---|
+| none (M4) | 0.088 | 0.83 → 1.41 |
+| temperature rising with past market turbulence (2 parameters, post hoc) | 0.095 | 0.98 → 1.15 |
+| market-turbulence input, retrained | 0.103 | 0.99 → 1.21 |
+| turbulence input + post-hoc temperature | 0.103 | 1.02 → 1.10 |
+| M5 inputs (market return, implied vol, earnings) + turbulence | **0.123** | 1.04 → 1.18 |
+
+**15. The model needs to be told the market regime; it does not find it from
+one stock's history, and size does not help.** A turbulence input (the
+cross-sectional mean z² over the last 5 and 21 days) adds 0.015 bits and
+fixes the calm end. The 2.7M model needs the same post-hoc correction as the
+0.82M one. With the inputs shuffled across dates, every gain disappears.
+
+**16. The best model's tail risk is now calibrated.** For M5 inputs +
+turbulence, in the tenth of days where it gives the highest P(|z| > 3), it
+predicts 7.1% and 6.9% happen (M4: 2.6% predicted, 3.2% realised).
+
+**17. The Covid crash is still under-predicted by every fix** (realised ÷
+predicted 1.35–1.54 in Feb–May 2020). Once a model sees market inputs, the
+post-hoc temperature only helps when 2020 is in its fit, so it no longer pays
+out of sample.
+
 ## What this does not show
 
 - **Nothing about the test period.** Everything here is validation. Model and
