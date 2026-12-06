@@ -167,3 +167,18 @@ number of parameters: 2.71M
 [m7_p64_shuf] step 3000: train loss 4.7853, val loss 4.8527
 number of parameters: 6.36M
 {"variant": "sp500_v256", "tokens": "sp500_v256_shuf0", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9954, "delta_bits": 0.0514, "delta_ci95": [0.0504, 0.0523], "nll_z_model": 1.9436, "nll_z_hist": 2.0019, "nll_z_rows": 528185, "nll_z_bound": 2.9766, "sign_acc_model": 0.532, "sign_acc_majority": 0.532, "ckpt_iter": 3000, "run": "m7_p64_shuf", "dataset": "sp500_v256_shuf0", "parameters": "6.36M", "best_step": 3000}
+[m7_p143_shuf] step 0: train loss 5.6086, val loss 5.6028
+[m7_p143_shuf] step 250: train loss 4.7900, val loss 4.8574
+[m7_p143_shuf] step 500: train loss 4.7908, val loss 4.8550
+[m7_p143_shuf] step 750: train loss 4.7886, val loss 4.8574
+[m7_p143_shuf] step 1000: train loss 4.7895, val loss 4.8549
+[m7_p143_shuf] step 1250: train loss 4.7872, val loss 4.8549
+[m7_p143_shuf] step 1500: train loss 4.7878, val loss 4.8522
+[m7_p143_shuf] step 1750: train loss 4.7844, val loss 4.8552
+[m7_p143_shuf] step 2000: train loss 4.7859, val loss 4.8524
+[m7_p143_shuf] step 2250: train loss 4.7882, val loss 4.8532
+[m7_p143_shuf] step 2500: train loss 4.7865, val loss 4.8541
+[m7_p143_shuf] step 2750: train loss 4.7862, val loss 4.8529
+[m7_p143_shuf] step 3000: train loss 4.7856, val loss 4.8530
+number of parameters: 14.26M
+{"variant": "sp500_v256", "tokens": "sp500_v256_shuf0", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9973, "delta_bits": 0.0496, "delta_ci95": [0.0487, 0.0505], "nll_z_model": 1.9447, "nll_z_hist": 2.0019, "nll_z_rows": 528185, "nll_z_bound": 2.9766, "sign_acc_model": 0.532, "sign_acc_majority": 0.532, "ckpt_iter": 1500, "run": "m7_p143_shuf", "dataset": "sp500_v256_shuf0", "parameters": "14.26M", "best_step": 1500}

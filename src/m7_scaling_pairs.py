@@ -15,7 +15,7 @@ dates = df["date"].to_numpy()
 def ld(run):
     s = np.load(f"out/{run}/val_scores.npz"); return s["row"], s["logp_model"] - s["logp_hist"]
 runs = {"p012":"m7_p012","p082":"sp500_v256_s1337","p27":"m7_p27","p64":"m7_p64","p143":"m7_p143"}
-shuf = {"p012":"m7_p012_shuf","p082":"sp500_v256_shuf0_s1337","p27":"m7_p27_shuf","p64":"m7_p64_shuf"}
+shuf = {"p012":"m7_p012_shuf","p082":"sp500_v256_shuf0_s1337","p27":"m7_p27_shuf","p64":"m7_p64_shuf","p143":"m7_p143_shuf"}
 L = {k: ld(v) for k, v in runs.items()}
 S = {k: ld(v) for k, v in shuf.items()}
 r0 = L["p082"][0]
@@ -33,7 +33,7 @@ for a, b in [("p27","p143"), ("p27","p64")]:
 for k in shuf:
     d = L[k][1] - S[k][1]; lo, hi = cluster_bootstrap_ci(d, dt)
     out[f"timegain_{k}"] = [round(float(d.mean()),4), round(lo,4), round(hi,4)]
-for a, b in [("p082","p27"), ("p27","p64")]:
+for a, b in [("p082","p27"), ("p27","p64"), ("p27","p143")]:
     d = (L[b][1]-S[b][1]) - (L[a][1]-S[a][1]); lo, hi = cluster_bootstrap_ci(d, dt)
     out[f"timegain_{b}-{a}"] = [round(float(d.mean()),4), round(lo,4), round(hi,4)]
 d = S["p64"][1] - S["p012"][1]; lo, hi = cluster_bootstrap_ci(d, dt); out["shuf_p64-p012"] = [round(float(d.mean()),4), round(lo,4), round(hi,4)]

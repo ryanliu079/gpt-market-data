@@ -15,7 +15,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-06.
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Done |
-| M7 | Scaling, calibration, generation, attention | Week 5 | Done (14.3M shuffled control pending) |
+| M7 | Scaling, calibration, generation, attention | Week 5 | Done |
 | M7b | Fix under-reaction in turbulent markets | After M7 | Done; the Covid crash is still under-predicted |
 | M8 | Final numbers and write-up | Week 6 | Benchmarks and freeze tooling done on validation; test not run |
 | M9 | Path B (optional) | If time | |
@@ -511,7 +511,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-06.
   | 4L/128d (M4) | 0.82M | 6.9592 | 0.088 [0.083, 0.092] | 0.051 | +0.037 [0.032, 0.042] | 1.905 | 3000 |
   | 6L/192d | 2.71M | 6.9535 | 0.093 [0.088, 0.100] | 0.050 | +0.044 [0.038, 0.050] | 1.902 | 2750 |
   | 8L/256d | 6.36M | 6.9524 | 0.094 [0.088, 0.102] | 0.051 | +0.043 [0.036, 0.050] | 1.904 | 2500 |
-  | 8L/384d | 14.26M | 6.9518 | 0.095 [0.088, 0.102] | (not run) | | 1.902 | 2500 |
+  | 8L/384d | 14.26M | 6.9518 | 0.095 [0.088, 0.102] | 0.050 | +0.046 [0.039, 0.053] | 1.902 | 2500 |
 
   | Data (0.82M model) | Train tokens | Val loss | Δ |
   |---|---|---|---|
@@ -526,10 +526,10 @@ Each milestone has a pass/fail test. Status last updated 2026-12-06.
     0.009]; 2.7M → 6.4M +0.001 [−0.001, +0.003]; 6.4M → 14.3M +0.001 [−0.002,
     +0.003]. 14.3M against 2.7M is +0.002 [−0.001, +0.004]: not distinguishable.
   - **All of the size gain is time structure.** The shuffled controls sit at
-    Δ ≈ 0.050 for every size (0.12M to 6.4M differ by 0.002), so what a bigger
+    Δ ≈ 0.050 for every size (0.12M to 14.3M differ by 0.002), so what a bigger
     model adds is reading the order of returns. The time gain grows from 0.022
     to 0.037 to 0.044 bits and then stops (6.4M against 2.7M: −0.001 [−0.002,
-    +0.001]).
+    +0.001]; 14.3M against 2.7M: +0.002 [−0.001, +0.004]).
   - **Data stops helping at half the tickers.** The 0.82M model on half the
     series (3.45M tokens) matches the full set exactly (difference 0.0000
     [−0.0007, +0.0007]); quarter to half is still +0.0045 [0.003, 0.006]. More
@@ -542,8 +542,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-06.
   - **Choice for the freeze: 2.7M (6L/192d).** It takes nearly all of the
     available gain, with the largest time gain; 6.4M and 14.3M add nothing
     measurable at 2–5× the cost.
-  - Not run: the 14.3M shuffled control (deferred; queued after M7b step 2).
-    One seed per size; seed noise at 0.82M was 0.001–0.002 bits (M4, M6), the
+  - One seed per size; seed noise at 0.82M was 0.001–0.002 bits (M4, M6), the
     same order as the steps beyond 2.7M.
 - **Calibration and temperature** (`calibration.png`).
   - The fitted temperature is T = 1.017 on all of validation (1.012 fitted on

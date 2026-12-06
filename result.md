@@ -199,7 +199,7 @@ the 0.82M model on 1/16 to 1/2 of the tickers. Same recipe as M4, seed 1337.
 | 0.82M (M4) | 6.959 | 0.088 | +0.037 [0.032, 0.042] |
 | **2.7M** | **6.954** | **0.093** | **+0.044 [0.038, 0.050]** |
 | 6.4M | 6.952 | 0.094 | +0.043 [0.036, 0.050] |
-| 14.3M | 6.952 | 0.095 | (control not run yet) |
+| 14.3M | 6.952 | 0.095 | +0.046 [0.039, 0.053] |
 
 **12. Bigger models help up to about 3M parameters, then stop.** Going from
 0.12M to 0.82M gains 0.016 bits and from 0.82M to 2.7M another 0.006, both
