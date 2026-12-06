@@ -1,6 +1,6 @@
-# Results so far (M0–M6)
+# Results so far (M0–M7)
 
-Last updated 2026-12-05. All numbers are from the validation period (2019–21).
+Last updated 2026-12-06. All numbers are from the validation period (2019–21).
 The test period (2022 onward) has not been touched.
 
 ## The headline
@@ -188,6 +188,34 @@ bins expose more of each stock's histogram texture.
 shade better, a narrower clip and 1,024 bins a shade worse, and quantile bins
 make no difference.
 
+## Scaling (M7)
+
+Five model sizes on the full data, each with a shuffled-in-time control, and
+the 0.82M model on 1/16 to 1/2 of the tickers. Same recipe as M4, seed 1337.
+
+| Model | Validation loss (bits) | Δ vs histogram | Time gain [95%] |
+|---|---|---|---|
+| 0.12M | 6.975 | 0.072 | +0.022 [0.018, 0.026] |
+| 0.82M (M4) | 6.959 | 0.088 | +0.037 [0.032, 0.042] |
+| **2.7M** | **6.954** | **0.093** | **+0.044 [0.038, 0.050]** |
+| 6.4M | 6.952 | 0.094 | +0.043 [0.036, 0.050] |
+| 14.3M | 6.952 | 0.095 | (control not run yet) |
+
+**12. Bigger models help up to about 3M parameters, then stop.** Going from
+0.12M to 0.82M gains 0.016 bits and from 0.82M to 2.7M another 0.006, both
+clearly above zero. Beyond 2.7M no step is distinguishable from zero: 14.3M is
+0.002 [−0.001, +0.004] bits better than 2.7M.
+
+**13. Everything a bigger model adds comes from the order of returns.** The
+shuffled controls score Δ ≈ 0.050 at every size, so the size gain is all time
+gain: 0.022 → 0.037 → 0.044 bits, then flat.
+
+**14. More data of the same kind would not help.** The 0.82M model trained on
+half the tickers matches the full set to four decimals. Together with the flat
+size curve, this suggests daily returns alone hold about 0.095 bits per token
+of predictable structure for a model like this, and the 2.7M model already
+takes nearly all of it. The 2.7M model is the size proposed for the final test.
+
 ## What this does not show
 
 - **Nothing about the test period.** Everything here is validation. Model and
@@ -199,9 +227,8 @@ make no difference.
 - **One validation period, and an unusual one.** 2019–21 contains the March 2020
   crash, when volatility clustering was extreme. The gain may be smaller in
   calmer years.
-- **One model size, not fully trained.** Validation loss was still falling
-  slowly at step 3,000. The scaling sweep will show how the gain changes with
-  parameters and data.
+- **One seed per size in the scaling sweep.** Seed noise at 0.82M is
+  0.001–0.002 bits, the same order as the steps beyond 2.7M.
 - **One shuffle.** The control used three training seeds but a single shuffled
   copy of the data.
 - **Implied volatility and short interest exist only for stocks still listed
@@ -233,4 +260,5 @@ make no difference.
 - Per-run training log and loss curve: `results/runs/<name>/`
 - Token histogram for the ETF set: `results/tokeniser/etf_v256_hist.png`
 - M6 per-run metrics and tables: `results/m6/`
+- M7 scaling, calibration, generation, attention and ablation: `results/m7/`
 - Milestones and status, with every M4b, M5 and M6 table: `plan.md`

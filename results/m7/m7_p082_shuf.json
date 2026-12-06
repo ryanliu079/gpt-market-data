@@ -1,0 +1,23 @@
+{
+ "variant": "sp500_v256",
+ "tokens": "sp500_v256_shuf0",
+ "tokens_scored": 540004,
+ "H0_bits": 7.0468,
+ "H_model_bits": 6.996,
+ "delta_bits": 0.0509,
+ "delta_ci95": [
+  0.0499,
+  0.0518
+ ],
+ "nll_z_model": 1.9432,
+ "nll_z_hist": 2.0019,
+ "nll_z_rows": 528185,
+ "nll_z_bound": 2.9766,
+ "sign_acc_model": 0.532,
+ "sign_acc_majority": 0.532,
+ "ckpt_iter": 2500,
+ "run": "sp500_v256_shuf0_s1337",
+ "dataset": "sp500_v256_shuf0",
+ "parameters": null,
+ "best_step": null
+}

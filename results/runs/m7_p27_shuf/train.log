@@ -1,0 +1,79 @@
+/Users/ryanliu/Programming/mini_LLM/src/train.py:206: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=(dtype == 'float16'))
+Overriding config with config/sp500_v256.py:
+# M4 headline run: the brief's starting model on S&P 500 (past and present) tokens.
+# The checkpoint kept is the one with the best validation loss.
+
+out_dir = 'out/sp500_v256'
+dataset = 'sp500_v256'
+
+eval_interval = 250
+eval_iters = 100
+log_interval = 250
+always_save_checkpoint = False
+wandb_log = False
+
+gradient_accumulation_steps = 1
+batch_size = 128
+block_size = 256
+
+n_layer = 4
+n_head = 4
+n_embd = 128
+dropout = 0.1
+
+learning_rate = 1e-3
+max_iters = 3000
+lr_decay_iters = 3000
+min_lr = 1e-4
+beta2 = 0.99
+warmup_iters = 100
+
+device = 'mps'
+dtype = 'float32'
+compile = False
+
+Overriding: out_dir = out/m7_p27_shuf
+Overriding: dataset = sp500_v256_shuf0
+Overriding: seed = 1337
+Overriding: device = mps
+Overriding: n_layer = 6
+Overriding: n_head = 6
+Overriding: n_embd = 192
+tokens per iteration will be: 32,768
+found vocab_size = 256 (inside data/sp500_v256_shuf0/meta.pkl)
+Initializing a new model from scratch
+number of parameters: 2.71M
+num decayed parameter tensors: 26, with 2,752,512 parameters
+num non-decayed parameter tensors: 13, with 2,496 parameters
+using fused AdamW: False
+step 0: train loss 5.5899, val loss 5.5887
+iter 0: loss 5.5865, time 13858.00ms, mfu -100.00%
+step 250: train loss 4.7914, val loss 4.8551
+saving checkpoint to out/m7_p27_shuf
+iter 250: loss 4.7873, time 13541.35ms, mfu 0.02%
+step 500: train loss 4.7897, val loss 4.8592
+iter 500: loss 4.7936, time 13354.10ms, mfu 0.02%
+step 750: train loss 4.7881, val loss 4.8576
+iter 750: loss 4.7990, time 13477.13ms, mfu 0.02%
+step 1000: train loss 4.7874, val loss 4.8568
+iter 1000: loss 4.7923, time 13313.41ms, mfu 0.02%
+step 1250: train loss 4.7887, val loss 4.8540
+saving checkpoint to out/m7_p27_shuf
+iter 1250: loss 4.7998, time 13613.10ms, mfu 0.02%
+step 1500: train loss 4.7878, val loss 4.8554
+iter 1500: loss 4.7909, time 13382.63ms, mfu 0.02%
+step 1750: train loss 4.7847, val loss 4.8532
+saving checkpoint to out/m7_p27_shuf
+iter 1750: loss 4.7893, time 13383.41ms, mfu 0.02%
+step 2000: train loss 4.7876, val loss 4.8538
+iter 2000: loss 4.7819, time 13328.47ms, mfu 0.02%
+step 2250: train loss 4.7839, val loss 4.8534
+iter 2250: loss 4.7817, time 13365.40ms, mfu 0.02%
+step 2500: train loss 4.7857, val loss 4.8529
+saving checkpoint to out/m7_p27_shuf
+iter 2500: loss 4.8012, time 13371.28ms, mfu 0.02%
+step 2750: train loss 4.7852, val loss 4.8530
+iter 2750: loss 4.8065, time 13340.97ms, mfu 0.02%
+step 3000: train loss 4.7869, val loss 4.8535
+iter 3000: loss 4.7669, time 13310.83ms, mfu 0.02%

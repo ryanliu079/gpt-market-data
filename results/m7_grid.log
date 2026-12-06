@@ -1,0 +1,169 @@
+[m7_d16] step 0: train loss 5.5456, val loss 5.5692
+[m7_d16] step 250: train loss 4.5437, val loss 4.8637
+[m7_d16] step 500: train loss 4.3995, val loss 4.8592
+[m7_d16] step 750: train loss 4.3352, val loss 4.8605
+[m7_d16] step 1000: train loss 4.2721, val loss 4.8594
+[m7_d16] step 1250: train loss 4.2248, val loss 4.8643
+[m7_d16] step 1500: train loss 4.1674, val loss 4.8679
+[m7_d16] step 1750: train loss 4.1179, val loss 4.8749
+[m7_d16] step 2000: train loss 4.0605, val loss 4.8781
+[m7_d16] step 2250: train loss 4.0118, val loss 4.8801
+[m7_d16] step 2500: train loss 3.9881, val loss 4.8827
+[m7_d16] step 2750: train loss 3.9660, val loss 4.8889
+[m7_d16] step 3000: train loss 3.9574, val loss 4.8889
+number of parameters: 0.82M
+{"variant": "sp500_v256", "tokens": "sp500_v256", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.987, "delta_bits": 0.0598, "delta_ci95": [0.0559, 0.0634], "nll_z_model": 1.9331, "nll_z_hist": 2.002, "nll_z_rows": 528186, "nll_z_bound": 2.9766, "sign_acc_model": 0.532, "sign_acc_majority": 0.5319, "ckpt_iter": 500, "run": "m7_d16", "dataset": "sp500_v256_d16", "parameters": "0.82M", "best_step": 500}
+[m7_d8] step 0: train loss 5.5435, val loss 5.5692
+[m7_d8] step 250: train loss 4.5513, val loss 4.8672
+[m7_d8] step 500: train loss 4.4120, val loss 4.8568
+[m7_d8] step 750: train loss 4.3579, val loss 4.8528
+[m7_d8] step 1000: train loss 4.3140, val loss 4.8587
+[m7_d8] step 1250: train loss 4.2915, val loss 4.8553
+[m7_d8] step 1500: train loss 4.2715, val loss 4.8496
+[m7_d8] step 1750: train loss 4.2539, val loss 4.8518
+[m7_d8] step 2000: train loss 4.2332, val loss 4.8513
+[m7_d8] step 2250: train loss 4.2149, val loss 4.8502
+[m7_d8] step 2500: train loss 4.2087, val loss 4.8510
+[m7_d8] step 2750: train loss 4.2065, val loss 4.8527
+[m7_d8] step 3000: train loss 4.1896, val loss 4.8507
+number of parameters: 0.82M
+{"variant": "sp500_v256", "tokens": "sp500_v256", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9702, "delta_bits": 0.0767, "delta_ci95": [0.0724, 0.0806], "nll_z_model": 1.9122, "nll_z_hist": 2.002, "nll_z_rows": 528186, "nll_z_bound": 2.9766, "sign_acc_model": 0.5342, "sign_acc_majority": 0.5319, "ckpt_iter": 1500, "run": "m7_d8", "dataset": "sp500_v256_d8", "parameters": "0.82M", "best_step": 1500}
+[m7_d4] step 0: train loss 5.5449, val loss 5.5692
+[m7_d4] step 250: train loss 4.5965, val loss 4.8631
+[m7_d4] step 500: train loss 4.4579, val loss 4.8568
+[m7_d4] step 750: train loss 4.3965, val loss 4.8538
+[m7_d4] step 1000: train loss 4.3514, val loss 4.8526
+[m7_d4] step 1250: train loss 4.3243, val loss 4.8497
+[m7_d4] step 1500: train loss 4.3146, val loss 4.8481
+[m7_d4] step 1750: train loss 4.2836, val loss 4.8451
+[m7_d4] step 2000: train loss 4.3058, val loss 4.8473
+[m7_d4] step 2250: train loss 4.2822, val loss 4.8442
+[m7_d4] step 2500: train loss 4.2796, val loss 4.8422
+[m7_d4] step 2750: train loss 4.2585, val loss 4.8431
+[m7_d4] step 3000: train loss 4.2703, val loss 4.8440
+number of parameters: 0.82M
+{"variant": "sp500_v256", "tokens": "sp500_v256", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9637, "delta_bits": 0.0832, "delta_ci95": [0.0792, 0.0872], "nll_z_model": 1.9092, "nll_z_hist": 2.002, "nll_z_rows": 528186, "nll_z_bound": 2.9766, "sign_acc_model": 0.5297, "sign_acc_majority": 0.5319, "ckpt_iter": 2500, "run": "m7_d4", "dataset": "sp500_v256_d4", "parameters": "0.82M", "best_step": 2500}
+[m7_d2] step 0: train loss 5.5462, val loss 5.5692
+[m7_d2] step 250: train loss 4.5882, val loss 4.8606
+[m7_d2] step 500: train loss 4.4692, val loss 4.8557
+[m7_d2] step 750: train loss 4.4051, val loss 4.8540
+[m7_d2] step 1000: train loss 4.3707, val loss 4.8528
+[m7_d2] step 1250: train loss 4.3601, val loss 4.8500
+[m7_d2] step 1500: train loss 4.3582, val loss 4.8495
+[m7_d2] step 1750: train loss 4.3344, val loss 4.8463
+[m7_d2] step 2000: train loss 4.3144, val loss 4.8441
+[m7_d2] step 2250: train loss 4.3103, val loss 4.8441
+[m7_d2] step 2500: train loss 4.3164, val loss 4.8408
+[m7_d2] step 2750: train loss 4.3054, val loss 4.8416
+[m7_d2] step 3000: train loss 4.3003, val loss 4.8405
+number of parameters: 0.82M
+{"variant": "sp500_v256", "tokens": "sp500_v256", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9592, "delta_bits": 0.0876, "delta_ci95": [0.0831, 0.0924], "nll_z_model": 1.9058, "nll_z_hist": 2.002, "nll_z_rows": 528186, "nll_z_bound": 2.9766, "sign_acc_model": 0.531, "sign_acc_majority": 0.5319, "ckpt_iter": 3000, "run": "m7_d2", "dataset": "sp500_v256_d2", "parameters": "0.82M", "best_step": 3000}
+[m7_p012] step 0: train loss 5.5393, val loss 5.5558
+[m7_p012] step 250: train loss 4.6639, val loss 4.8651
+[m7_p012] step 500: train loss 4.5563, val loss 4.8602
+[m7_p012] step 750: train loss 4.5057, val loss 4.8591
+[m7_p012] step 1000: train loss 4.4819, val loss 4.8556
+[m7_p012] step 1250: train loss 4.4492, val loss 4.8542
+[m7_p012] step 1500: train loss 4.4344, val loss 4.8532
+[m7_p012] step 1750: train loss 4.4117, val loss 4.8533
+[m7_p012] step 2000: train loss 4.4079, val loss 4.8554
+[m7_p012] step 2250: train loss 4.4054, val loss 4.8543
+[m7_p012] step 2500: train loss 4.4020, val loss 4.8529
+[m7_p012] step 2750: train loss 4.4062, val loss 4.8530
+[m7_p012] step 3000: train loss 4.3885, val loss 4.8522
+number of parameters: 0.12M
+{"variant": "sp500_v256", "tokens": "sp500_v256", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9749, "delta_bits": 0.0719, "delta_ci95": [0.0681, 0.0757], "nll_z_model": 1.918, "nll_z_hist": 2.002, "nll_z_rows": 528186, "nll_z_bound": 2.9766, "sign_acc_model": 0.5319, "sign_acc_majority": 0.5319, "ckpt_iter": 3000, "run": "m7_p012", "dataset": "sp500_v256", "parameters": "0.12M", "best_step": 3000}
+number of parameters: 0.82M
+{"variant": "sp500_v256", "tokens": "sp500_v256", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9592, "delta_bits": 0.0876, "delta_ci95": [0.0831, 0.0923], "nll_z_model": 1.9048, "nll_z_hist": 2.002, "nll_z_rows": 528186, "nll_z_bound": 2.9766, "sign_acc_model": 0.5314, "sign_acc_majority": 0.5319, "ckpt_iter": 3000, "run": "sp500_v256_s1337", "dataset": "sp500_v256", "parameters": null, "best_step": null}
+[m7_p27] step 0: train loss 5.5690, val loss 5.5876
+[m7_p27] step 250: train loss 4.5285, val loss 4.8621
+[m7_p27] step 500: train loss 4.4103, val loss 4.8535
+[m7_p27] step 750: train loss 4.3602, val loss 4.8545
+[m7_p27] step 1000: train loss 4.3336, val loss 4.8492
+[m7_p27] step 1250: train loss 4.3138, val loss 4.8412
+[m7_p27] step 1500: train loss 4.2983, val loss 4.8394
+[m7_p27] step 1750: train loss 4.2695, val loss 4.8402
+[m7_p27] step 2000: train loss 4.2794, val loss 4.8390
+[m7_p27] step 2250: train loss 4.2596, val loss 4.8373
+[m7_p27] step 2500: train loss 4.2573, val loss 4.8360
+[m7_p27] step 2750: train loss 4.2396, val loss 4.8343
+[m7_p27] step 3000: train loss 4.2539, val loss 4.8362
+number of parameters: 2.71M
+{"variant": "sp500_v256", "tokens": "sp500_v256", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9535, "delta_bits": 0.0934, "delta_ci95": [0.0876, 0.0996], "nll_z_model": 1.9021, "nll_z_hist": 2.002, "nll_z_rows": 528186, "nll_z_bound": 2.9766, "sign_acc_model": 0.5279, "sign_acc_majority": 0.5319, "ckpt_iter": 2750, "run": "m7_p27", "dataset": "sp500_v256", "parameters": "2.71M", "best_step": 2750}
+[m7_p64] step 0: train loss 5.5785, val loss 5.5982
+[m7_p64] step 250: train loss 4.4993, val loss 4.8602
+[m7_p64] step 500: train loss 4.3708, val loss 4.8583
+[m7_p64] step 750: train loss 4.3350, val loss 4.8493
+[m7_p64] step 1000: train loss 4.2922, val loss 4.8465
+[m7_p64] step 1250: train loss 4.2798, val loss 4.8453
+[m7_p64] step 1500: train loss 4.2648, val loss 4.8366
+[m7_p64] step 1750: train loss 4.2628, val loss 4.8399
+[m7_p64] step 2000: train loss 4.2438, val loss 4.8347
+[m7_p64] step 2250: train loss 4.2248, val loss 4.8359
+[m7_p64] step 2500: train loss 4.2307, val loss 4.8332
+[m7_p64] step 2750: train loss 4.2247, val loss 4.8333
+[m7_p64] step 3000: train loss 4.2257, val loss 4.8353
+number of parameters: 6.36M
+{"variant": "sp500_v256", "tokens": "sp500_v256", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9524, "delta_bits": 0.0944, "delta_ci95": [0.0877, 0.1017], "nll_z_model": 1.9041, "nll_z_hist": 2.002, "nll_z_rows": 528186, "nll_z_bound": 2.9766, "sign_acc_model": 0.528, "sign_acc_majority": 0.5319, "ckpt_iter": 2500, "run": "m7_p64", "dataset": "sp500_v256", "parameters": "6.36M", "best_step": 2500}
+[m7_p143] step 0: train loss 5.5918, val loss 5.6026
+[m7_p143] step 250: train loss 4.4892, val loss 4.8600
+[m7_p143] step 500: train loss 4.3611, val loss 4.8582
+[m7_p143] step 750: train loss 4.3146, val loss 4.8481
+[m7_p143] step 1000: train loss 4.2877, val loss 4.8425
+[m7_p143] step 1250: train loss 4.2778, val loss 4.8400
+[m7_p143] step 1500: train loss 4.2479, val loss 4.8431
+[m7_p143] step 1750: train loss 4.2370, val loss 4.8390
+[m7_p143] step 2000: train loss 4.2114, val loss 4.8353
+[m7_p143] step 2250: train loss 4.2200, val loss 4.8350
+[m7_p143] step 2500: train loss 4.2014, val loss 4.8341
+[m7_p143] step 2750: train loss 4.1984, val loss 4.8345
+[m7_p143] step 3000: train loss 4.1907, val loss 4.8359
+number of parameters: 14.26M
+{"variant": "sp500_v256", "tokens": "sp500_v256", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9518, "delta_bits": 0.0951, "delta_ci95": [0.0884, 0.1024], "nll_z_model": 1.9018, "nll_z_hist": 2.002, "nll_z_rows": 528186, "nll_z_bound": 2.9766, "sign_acc_model": 0.5286, "sign_acc_majority": 0.5319, "ckpt_iter": 2500, "run": "m7_p143", "dataset": "sp500_v256", "parameters": "14.26M", "best_step": 2500}
+[m7_p012_shuf] step 0: train loss 5.5516, val loss 5.5561
+[m7_p012_shuf] step 250: train loss 4.7912, val loss 4.8592
+[m7_p012_shuf] step 500: train loss 4.7894, val loss 4.8593
+[m7_p012_shuf] step 750: train loss 4.7899, val loss 4.8584
+[m7_p012_shuf] step 1000: train loss 4.7899, val loss 4.8551
+[m7_p012_shuf] step 1250: train loss 4.7874, val loss 4.8554
+[m7_p012_shuf] step 1500: train loss 4.7896, val loss 4.8540
+[m7_p012_shuf] step 1750: train loss 4.7880, val loss 4.8548
+[m7_p012_shuf] step 2000: train loss 4.7858, val loss 4.8540
+[m7_p012_shuf] step 2250: train loss 4.7865, val loss 4.8536
+[m7_p012_shuf] step 2500: train loss 4.7859, val loss 4.8541
+[m7_p012_shuf] step 2750: train loss 4.7866, val loss 4.8542
+[m7_p012_shuf] step 3000: train loss 4.7865, val loss 4.8538
+number of parameters: 0.12M
+{"variant": "sp500_v256", "tokens": "sp500_v256_shuf0", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9972, "delta_bits": 0.0496, "delta_ci95": [0.0487, 0.0506], "nll_z_model": 1.9443, "nll_z_hist": 2.0019, "nll_z_rows": 528185, "nll_z_bound": 2.9766, "sign_acc_model": 0.532, "sign_acc_majority": 0.532, "ckpt_iter": 2250, "run": "m7_p012_shuf", "dataset": "sp500_v256_shuf0", "parameters": "0.12M", "best_step": 2250}
+number of parameters: 0.82M
+{"variant": "sp500_v256", "tokens": "sp500_v256_shuf0", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.996, "delta_bits": 0.0509, "delta_ci95": [0.0499, 0.0518], "nll_z_model": 1.9432, "nll_z_hist": 2.0019, "nll_z_rows": 528185, "nll_z_bound": 2.9766, "sign_acc_model": 0.532, "sign_acc_majority": 0.532, "ckpt_iter": 2500, "run": "sp500_v256_shuf0_s1337", "dataset": "sp500_v256_shuf0", "parameters": null, "best_step": null}
+[m7_p27_shuf] step 0: train loss 5.5899, val loss 5.5887
+[m7_p27_shuf] step 250: train loss 4.7914, val loss 4.8551
+[m7_p27_shuf] step 500: train loss 4.7897, val loss 4.8592
+[m7_p27_shuf] step 750: train loss 4.7881, val loss 4.8576
+[m7_p27_shuf] step 1000: train loss 4.7874, val loss 4.8568
+[m7_p27_shuf] step 1250: train loss 4.7887, val loss 4.8540
+[m7_p27_shuf] step 1500: train loss 4.7878, val loss 4.8554
+[m7_p27_shuf] step 1750: train loss 4.7847, val loss 4.8532
+[m7_p27_shuf] step 2000: train loss 4.7876, val loss 4.8538
+[m7_p27_shuf] step 2250: train loss 4.7839, val loss 4.8534
+[m7_p27_shuf] step 2500: train loss 4.7857, val loss 4.8529
+[m7_p27_shuf] step 2750: train loss 4.7852, val loss 4.8530
+[m7_p27_shuf] step 3000: train loss 4.7869, val loss 4.8535
+number of parameters: 2.71M
+{"variant": "sp500_v256", "tokens": "sp500_v256_shuf0", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9972, "delta_bits": 0.0497, "delta_ci95": [0.0488, 0.0506], "nll_z_model": 1.9452, "nll_z_hist": 2.0019, "nll_z_rows": 528185, "nll_z_bound": 2.9766, "sign_acc_model": 0.532, "sign_acc_majority": 0.532, "ckpt_iter": 2500, "run": "m7_p27_shuf", "dataset": "sp500_v256_shuf0", "parameters": "2.71M", "best_step": 2500}
+[m7_p64_shuf] step 0: train loss 5.5974, val loss 5.5992
+[m7_p64_shuf] step 250: train loss 4.7901, val loss 4.8565
+[m7_p64_shuf] step 500: train loss 4.7893, val loss 4.8589
+[m7_p64_shuf] step 750: train loss 4.7866, val loss 4.8548
+[m7_p64_shuf] step 1000: train loss 4.7860, val loss 4.8544
+[m7_p64_shuf] step 1250: train loss 4.7862, val loss 4.8541
+[m7_p64_shuf] step 1500: train loss 4.7847, val loss 4.8539
+[m7_p64_shuf] step 1750: train loss 4.7877, val loss 4.8556
+[m7_p64_shuf] step 2000: train loss 4.7874, val loss 4.8545
+[m7_p64_shuf] step 2250: train loss 4.7833, val loss 4.8548
+[m7_p64_shuf] step 2500: train loss 4.7870, val loss 4.8531
+[m7_p64_shuf] step 2750: train loss 4.7864, val loss 4.8528
+[m7_p64_shuf] step 3000: train loss 4.7853, val loss 4.8527
+number of parameters: 6.36M
+{"variant": "sp500_v256", "tokens": "sp500_v256_shuf0", "tokens_scored": 540004, "H0_bits": 7.0468, "H_model_bits": 6.9954, "delta_bits": 0.0514, "delta_ci95": [0.0504, 0.0523], "nll_z_model": 1.9436, "nll_z_hist": 2.0019, "nll_z_rows": 528185, "nll_z_bound": 2.9766, "sign_acc_model": 0.532, "sign_acc_majority": 0.532, "ckpt_iter": 3000, "run": "m7_p64_shuf", "dataset": "sp500_v256_shuf0", "parameters": "6.36M", "best_step": 3000}

@@ -1,7 +1,7 @@
 # Plan: a GPT trained on market data
 
 Milestones for the project described in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
-Each milestone has a pass/fail test. Status last updated 2026-12-05.
+Each milestone has a pass/fail test. Status last updated 2026-12-06.
 
 ## Status
 
@@ -15,9 +15,9 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 | M4b | Market inputs (side quest of M4) | With M4 | Done |
 | M5 | Combining signals and their weights | After M4 | Stages 1–2 done |
 | M6 | Tokeniser sweep: bins, quantiles, clipping | Week 4 | Done |
-| M7 | Scaling, calibration, generation, attention | Week 5 | Running |
-| M7b | Fix under-reaction in turbulent markets | After M7 | Steps 1 and 3 done; step 2 queued |
-| M8 | Final numbers and write-up | Week 6 | |
+| M7 | Scaling, calibration, generation, attention | Week 5 | Done (14.3M shuffled control pending) |
+| M7b | Fix under-reaction in turbulent markets | After M7 | Steps 1 and 3 done; step 2 running |
+| M8 | Final numbers and write-up | Week 6 | Benchmarks and freeze tooling done on validation; test not run |
 | M9 | Path B (optional) | If time | |
 
 ## Additions to the brief
@@ -488,7 +488,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   - **Choice for M7:** keep V=256, clip ±4. No variant beats it by more than
     seed noise, and keeping it leaves every M4 and M5 number comparable.
 
-### M7 — Scaling, calibration, generation, attention
+### M7 — Scaling, calibration, generation, attention (done)
 
 - **Goal:** research questions 3, 4, 5 and 6.
 - **Done when:**
@@ -501,6 +501,50 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
 - **Code (2026-12-05).** `src/m7_scaling.py` (size and data sweeps),
   `src/m7_analysis.py` (calibration, generation, attention on the M4 model
   `sp500_v256_s1337`). Figures and numbers in `results/m7/`.
+- **Scaling result (2026-12-06, `results/m7/scaling.md`, `scaling.png`,
+  `scaling_pairs.json` from `src/m7_scaling_pairs.py`).** Seed 1337, the M4 recipe (3,000 steps, best
+  validation checkpoint), V=256 clip ±4. Paired differences resample dates.
+
+  | Model | Params | Val loss (bits) | Δ vs histogram [95%] | Shuffled Δ | Time gain [95%] | Bits/return | Best step |
+  |---|---|---|---|---|---|---|---|
+  | 2L/64d | 0.12M | 6.9749 | 0.072 [0.068, 0.076] | 0.050 | +0.022 [0.018, 0.026] | 1.918 | 3000 |
+  | 4L/128d (M4) | 0.82M | 6.9592 | 0.088 [0.083, 0.092] | 0.051 | +0.037 [0.032, 0.042] | 1.905 | 3000 |
+  | 6L/192d | 2.71M | 6.9535 | 0.093 [0.088, 0.100] | 0.050 | +0.044 [0.038, 0.050] | 1.902 | 2750 |
+  | 8L/256d | 6.36M | 6.9524 | 0.094 [0.088, 0.102] | 0.051 | +0.043 [0.036, 0.050] | 1.904 | 2500 |
+  | 8L/384d | 14.26M | 6.9518 | 0.095 [0.088, 0.102] | (not run) | | 1.902 | 2500 |
+
+  | Data (0.82M model) | Train tokens | Val loss | Δ |
+  |---|---|---|---|
+  | 1/16 of tickers | 0.43M | 6.9870 | 0.060 |
+  | 1/8 | 0.89M | 6.9702 | 0.077 |
+  | 1/4 | 1.75M | 6.9637 | 0.083 |
+  | 1/2 | 3.45M | 6.9592 | 0.088 |
+  | all | 6.83M | 6.9592 | 0.088 |
+
+  - **Size helps up to about 3M parameters, then stops.** Each step, paired:
+    0.12M → 0.82M +0.016 [0.012, 0.020] bits; 0.82M → 2.7M +0.006 [0.003,
+    0.009]; 2.7M → 6.4M +0.001 [−0.001, +0.003]; 6.4M → 14.3M +0.001 [−0.002,
+    +0.003]. 14.3M against 2.7M is +0.002 [−0.001, +0.004]: not distinguishable.
+  - **All of the size gain is time structure.** The shuffled controls sit at
+    Δ ≈ 0.050 for every size (0.12M to 6.4M differ by 0.002), so what a bigger
+    model adds is reading the order of returns. The time gain grows from 0.022
+    to 0.037 to 0.044 bits and then stops (6.4M against 2.7M: −0.001 [−0.002,
+    +0.001]).
+  - **Data stops helping at half the tickers.** The 0.82M model on half the
+    series (3.45M tokens) matches the full set exactly (difference 0.0000
+    [−0.0007, +0.0007]); quarter to half is still +0.0045 [0.003, 0.006]. More
+    of the same daily S&P returns would not help this model, and the bigger
+    models suggest the information in returns-only daily tokens is close to
+    used up at Δ ≈ 0.095 bits.
+  - The bigger models reach their best validation loss at step 2,500–2,750 of
+    3,000, so they start to overfit; more regularisation might add a little,
+    but nothing points to a large gain.
+  - **Choice for the freeze: 2.7M (6L/192d).** It takes nearly all of the
+    available gain, with the largest time gain; 6.4M and 14.3M add nothing
+    measurable at 2–5× the cost.
+  - Not run: the 14.3M shuffled control (deferred; queued after M7b step 2).
+    One seed per size; seed noise at 0.82M was 0.001–0.002 bits (M4, M6), the
+    same order as the steps beyond 2.7M.
 - **Calibration and temperature** (`calibration.png`).
   - The fitted temperature is T = 1.017 on all of validation (1.012 fitted on
     2019–20 only). It improves the loss by 0.0001 bits: on average the model's
@@ -838,7 +882,7 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   - `config/freeze_proposal.json`: a draft manifest with sha256 of every
     checkpoint and parameter file. Model choices are pending the user: the
     M7b fix (regime T for now, until step 2 results are in) and the size from
-    M7 (2.7M for now).
+    M7 (2.7M, which the M7 scaling result recommends).
   - `src/final_test.py`: one pass over a split.
     - It checks every hash before scoring.
     - On test it also needs `--unlock-test`, a committed and unchanged
