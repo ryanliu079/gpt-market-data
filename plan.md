@@ -674,6 +674,18 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
   fifth (1.15) and the Feb–May 2020 ratio (1.47) are still above target, and
   tail risk in the top decile is still compressed (5.6% predicted, 8.3%
   realised for z < −2). This is the bar step 2 has to beat.
+- **Ruled out: clipping at ±4 is not the cause** (checked 2026-12-05). The
+  realised line in the regime plots is itself clipped (bin centres), so the two
+  sides are in the same units. The share of returns beyond ±4 rises from 0.4%
+  (calm fifth) to 1.1% (turbulent), but M4's predicted P(end bin) stays flat
+  at 0.5%. Swapping the end-bin centre² (15.9) for the train tail mean
+  (E[z²|z<−4] = 56.6, E[z²|z>4] = 37.2) raises every fifth's predicted
+  variance by the same ~0.17. Ratio of raw z² (capped at |z| ≤ 10) to the
+  swapped prediction: 0.77 / 0.81 / 0.94 / 1.04 / 1.36. The tilt is the same.
+  The clip 6 model (M6) gives 0.82 → 1.43, and GARCH-t, which has no clip, gives
+  1.40. The tail-mean swap is still the right way to turn end-bin
+  probability into return-unit variance or expected shortfall in M8, but it
+  moves the level, not the slope.
 - **Step 2 setup:** feature group `turb` in `src/aux_features.py` (turb5,
   turb21: log of the cross-sectional mean z² over the last 5 and 21 dates up
   to t; tests in `tests/test_m7b.py`), datasets `sp500_v256_m7b` and
@@ -772,6 +784,40 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
     volatility; Chronos level or ahead means the structure is generic, and the
     follow-up is a fine-tune of Chronos-small on our training tokens (optional,
     M9-sized).
+  - **Validation result (2026-12-06, `src/m8_chronos.py`, `results/m8/chronos.md`).**
+    - Leakage: Chronos pretraining (paper appendix, Table 3) has no stock
+      prices. Its only finance-tagged training data is in M4 (daily, hourly,
+      monthly, weekly), which ends before 2019, so 2019–21 is clean.
+    - Method: Chronos-T5 tiny (8M), mini (20M) and small (46M), zero-shot.
+      Context is the previous 256 values. The first decoder step's softmax is
+      read directly, with no sampling. Each Chronos token is a point at its bin
+      centre × scale, binned with the tokeniser's rule, with a 1e-9 floor per
+      bin.
+    - Rows: 50,000 validation rows (seed 0, `out/m8/chronos_rows_50000.npy`),
+      with the other models rescored on the same rows. Speed on MPS:
+      2.5 / 4.5 / 9.5 ms per row.
+
+    | Model | Δ vs histogram [95%] | vs GPT M4 [95%] | Bits/return | Ratio by turbulence fifth |
+    |---|---|---|---|---|
+    | GARCH-t | 0.059 [0.053, 0.066] | −0.029 | 1.934 | 0.84 → 1.42 |
+    | GPT M4 (0.82M) | **0.089** [0.083, 0.094] | — | **1.910** | 0.82 → 1.43 |
+    | Chronos-tiny, z | 0.031 [0.023, 0.040] | −0.058 | 1.948 | 0.85 → 1.13 |
+    | Chronos-mini, z | 0.037 [0.030, 0.044] | −0.052 | 1.942 | 0.84 → 1.22 |
+    | Chronos-small, z | 0.039 [0.032, 0.047] | −0.049 [−0.056, −0.042] | 1.938 | 0.85 → 1.21 |
+    | Chronos-small, raw returns | 0.011 [−0.014, 0.033] | −0.078 | 1.968 | 0.75 → 1.46 |
+
+    - **Zero-shot Chronos is well behind:** small on z gets 44% of the GPT's
+      Δ, and is 0.020 bits behind even GARCH-t. The gain from tiny to small
+      is small (+0.009 bits for 5.5× the parameters).
+    - Fed raw returns, Chronos is barely above the histogram. Our
+      vol-scaling does most of the work it manages.
+    - Chronos on z is flatter across turbulence fifths (top 1.21 vs 1.43), but
+      it over-predicts calm-to-middle risk and its tail probabilities are
+      noisy (top-decile P(z<−2) 0.056 predicted vs 0.066 realised).
+    - Reading: domain training matters. A 0.82M GPT trained on stock tokens
+      beats a 46M general model by 0.049 bits per token. Chronos-base (200M)
+      not run: about 800 MB to download, left for the user to decide. The
+      Chronos fine-tune stays an optional M9 item.
 - **Order before the test set:** M7 (including the scaling grid) → M7b (fix
   the under-reaction) → the volatility benchmark above → freeze → one test run.
   The benchmark comes before the freeze so the baselines are scored on 2022+

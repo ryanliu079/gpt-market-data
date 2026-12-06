@@ -1,0 +1,6 @@
+tiny  z: 125s (2.5 ms/row), loss 7.0177 bits
+tiny  r: 122s (2.4 ms/row), loss 7.0469 bits
+mini  z: 226s (4.5 ms/row), loss 7.0120 bits
+mini  r: 222s (4.4 ms/row), loss 7.0398 bits
+small z: 472s (9.4 ms/row), loss 7.0092 bits
+small r: 473s (9.5 ms/row), loss 7.0375 bits
