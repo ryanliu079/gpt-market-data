@@ -52,13 +52,13 @@ LN2 = float(np.log(2.0))
 
 # ------------------------------------------------------- returns and sigma
 
-def series_returns(ric: str) -> pd.DataFrame:
-    """r and the tokeniser's sigma per token row of one ticker, up to 2021-12-31.
+def series_returns(ric: str, last_date=LAST_DATE) -> pd.DataFrame:
+    """r and the tokeniser's sigma per token row of one ticker, up to last_date (default 2021-12-31).
 
     Mirrors tokenise.tokenise_series (same segments, burn-in and keep rule).
     """
     raw = pd.read_parquet(RAW / f"{ric}.parquet")
-    raw = raw[raw["date"] <= LAST_DATE]
+    raw = raw[raw["date"] <= last_date]
     dates = pd.DatetimeIndex(raw["date"])
     closes = raw["close"].to_numpy(np.float64)
     gap = np.diff(dates.values).astype("timedelta64[D]").astype(np.int64)
@@ -160,6 +160,11 @@ def fit(workers=6):
             "used_pooled": used_pooled, "pooled_params": pooled, "ewma_t_nu": float(nu_ewma),
             "fit_from": FIT_FROM, "min_fit": MIN_FIT}
     (OUT / "fit_meta.json").write_text(json.dumps(meta, indent=1))
+    # the fitted parameters themselves, frozen for the final test run (src/final_test.py)
+    per = {f"{f['key'][0]}|{f['key'][1]}": {k: f[k] for k in ("garch", "gjr") if k in f} for f in fits}
+    (OUT / "garch_params.json").write_text(json.dumps(
+        {"per_series": per, "pooled": pooled, "ewma_t_nu": float(nu_ewma), "fit_from": FIT_FROM,
+         "min_fit": MIN_FIT, "units": "percent returns (arch convention)"}, indent=0))
     print(json.dumps({k: v for k, v in meta.items() if k != "pooled_params"}), flush=True)
 
 

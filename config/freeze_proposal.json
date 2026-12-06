@@ -1,0 +1,48 @@
+{
+ "_note": "PROPOSAL for the freeze, not yet agreed. Final choices of model size and M7b fix pending the user.",
+ "tokens": "sp500_v256",
+ "gpt": [
+  {
+   "label": "GPT M4, returns only (0.82M)",
+   "run": "sp500_v256_s1337"
+  },
+  {
+   "label": "GPT M4 + regime T (M7b)",
+   "run": "sp500_v256_s1337",
+   "regime_T": {
+    "a": 0.004,
+    "b": 0.3858,
+    "median_turbulence": 0.9710117490560647
+   }
+  },
+  {
+   "label": "GPT + market, implied vol, earnings (M5)",
+   "run": "m5_mkt_iv_earn_s1337"
+  },
+  {
+   "label": "GPT, returns only, 2.7M (M7 scaling)",
+   "run": "m7_p27"
+  }
+ ],
+ "time_gain_model": "GPT M4, returns only (0.82M)",
+ "shuffled_control": {
+  "run": "sp500_v256_shuf0_s1337",
+  "tokens": "sp500_v256_shuf0"
+ },
+ "baselines": {
+  "params": "out/m8/garch_params.json"
+ },
+ "chronos": {
+  "size": "small",
+  "input": "z",
+  "rows": 50000,
+  "seed": 0
+ },
+ "sha256": {
+  "out/sp500_v256_s1337/ckpt.pt": "4d02bb7fe7e28a84ac84113155aaf55d339c1b6fde1e01a0f368a721219f95cb",
+  "out/m5_mkt_iv_earn_s1337/ckpt.pt": "59a6a0ae40d6ab935b941bfb4bf9b39a062d6094765188663edb61a694162568",
+  "out/m7_p27/ckpt.pt": "36c6d88f116e9c62545e3175366f0d0efd7c0d60cb69e46b1d4154554392b51a",
+  "out/sp500_v256_shuf0_s1337/ckpt.pt": "f7964e212c6ac503ef50b091a0a19e5af9c61bdb8ee08884dff0031d614acadb",
+  "out/m8/garch_params.json": "4d6c91904c84472f9db955ff335ae8d3d61920a84853b8f1b5a9dee769fd30b5"
+ }
+}

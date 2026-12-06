@@ -1,0 +1,5 @@
+756 tickers with validation rows; z reproduced to 0.0e+00
+{'garch': 692, 'gjr': 692} series fitted of 756
+median params: {"garch": {"mu": 0.0612, "omega": 0.0353, "alpha[1]": 0.0586, "beta[1]": 0.9329, "nu": 4.5976}, "gjr": {"mu": 0.0498, "omega": 0.0394, "alpha[1]": 0.0244, "gamma[1]": 0.0571, "beta[1]": 0.9338, "nu": 4.7473}}
+EWMA-t nu: 5.131
+{"tickers": 756, "series": 756, "fitted": {"garch": 692, "gjr": 692}, "used_pooled": {"garch": 64, "gjr": 64}, "ewma_t_nu": 5.130533519029649, "fit_from": "2001-06-01", "min_fit": 750}

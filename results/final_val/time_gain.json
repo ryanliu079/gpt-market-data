@@ -1,0 +1,10 @@
+{
+ "model": "GPT M4, returns only (0.82M)",
+ "delta_real": 0.0876,
+ "delta_shuffled": 0.0509,
+ "time_gain": 0.0368,
+ "ci95": [
+  0.032,
+  0.0416
+ ]
+}

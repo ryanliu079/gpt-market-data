@@ -831,6 +831,25 @@ Each milestone has a pass/fail test. Status last updated 2026-12-05.
     fitted on train only);
   - one script, `src/final_test.py`, and the list of outputs it must produce,
     written before it is run.
+- **Freeze tooling (2026-12-06, written, test not run).**
+  - `out/m8/garch_params.json`: the per-series GARCH-t and GJR-t parameters,
+    pooled medians and EWMA-t ν, saved by `m8_benchmark.py fit`. A refit gives
+    identical validation forecasts.
+  - `config/freeze_proposal.json`: a draft manifest with sha256 of every
+    checkpoint and parameter file. Model choices are pending the user: the
+    M7b fix (regime T for now, until step 2 results are in) and the size from
+    M7 (2.7M for now).
+  - `src/final_test.py`: one pass over a split.
+    - It checks every hash before scoring.
+    - On test it also needs `--unlock-test`, a committed and unchanged
+      `config/freeze.json` and script, and no earlier `results/final_test/`.
+      A repeat needs `--rerun-reason`, and the first run is kept.
+  - Dry run on validation (`results/final_val/`, 5 minutes plus 8 for
+    Chronos) reproduces every validation number: M4 Δ 0.0876, GARCH-t 0.0598,
+    time gain 0.0368 [0.032, 0.042], M5 0.1205, 2.7M 0.0934, Chronos-small
+    0.039.
+  - Regime T fitted on all of validation gives 0.0965 and ratios 1.01 → 1.09
+    in sample. The out-of-sample figure is 0.0949.
 - **One test run (2022+).** `src/final_test.py --unlock-test` scores everything
   in a single pass and writes `results/test/`:
   - the ranking table: Δ against the train histogram, bits per return, both

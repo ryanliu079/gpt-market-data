@@ -1,0 +1,29 @@
+scoring val; files verified
+number of parameters: 0.82M
+GPT M4, returns only (0.82M) done 14 s
+number of parameters: 0.82M
+GPT M4 + regime T (M7b) done 14 s
+number of parameters: 0.82M
+GPT + market, implied vol, earnings (M5) done 14 s
+number of parameters: 2.71M
+GPT, returns only, 2.7M (M7 scaling) done 30 s
+baselines done; series on pooled parameters: 188
+number of parameters: 0.82M
+time gain {'model': 'GPT M4, returns only (0.82M)', 'delta_real': 0.0876, 'delta_shuffled': 0.0509, 'time_gain': 0.0368, 'ci95': [0.032, 0.0416]}
+Split val. Columns vs: GARCH-t, GPT M4, returns only (0.82M).
+
+| model | Δ vs histogram [95%] | vs GARCH-t [95%] | vs GPT M4, returns only (0.82M) [95%] | bits/return | sign acc | realised ÷ predicted variance by turbulence fifth |
+|---|---|---|---|---|---|---|
+| histogram | +0.0000 [+0.0000, +0.0000] | -0.0598 [-0.0649, -0.0545] | -0.0876 [-0.0923, -0.0831] | 2.0020 | 0.5319 | 0.76 / 0.86 / 0.95 / 1.04 / 1.31 |
+| EWMA-normal | -0.0098 [-0.0210, -0.0001] | -0.0696 [-0.0801, -0.0596] | -0.0975 [-0.1106, -0.0853] | 1.9366 | 0.4681 | 0.81 / 0.91 / 1.01 / 1.10 / 1.38 |
+| EWMA-t | +0.0516 [+0.0478, +0.0553] | -0.0082 [-0.0117, -0.0045] | -0.0361 [-0.0419, -0.0309] | 1.9299 | 0.4681 | 0.84 / 0.95 / 1.05 / 1.14 / 1.44 |
+| GARCH-t | +0.0598 [+0.0545, +0.0649] | +0.0000 [+0.0000, +0.0000] | -0.0279 [-0.0336, -0.0225] | 1.9280 | 0.5305 | 0.85 / 0.86 / 0.94 / 1.07 / 1.40 |
+| GJR-GARCH-t | +0.0655 [+0.0605, +0.0704] | +0.0058 [+0.0032, +0.0086] | -0.0221 [-0.0263, -0.0181] | 1.9230 | 0.5299 | 0.89 / 0.86 / 0.95 / 1.08 / 1.35 |
+| GPT M4, returns only (0.82M) | +0.0876 [+0.0831, +0.0923] | +0.0279 [+0.0225, +0.0336] | +0.0000 [+0.0000, +0.0000] | 1.9048 | 0.5314 | 0.83 / 0.88 / 0.98 / 1.10 / 1.41 |
+| GPT M4 + regime T (M7b) | +0.0965 [+0.0888, +0.1054] | +0.0367 [+0.0275, +0.0470] | +0.0088 [+0.0033, +0.0150] | 1.8994 | 0.5318 | 1.01 / 0.94 / 0.98 / 1.02 / 1.09 |
+| GPT + market, implied vol, earnings (M5) | +0.1205 [+0.1116, +0.1306] | +0.0608 [+0.0513, +0.0717] | +0.0329 [+0.0267, +0.0397] | 1.8829 | 0.5301 | 0.97 / 0.89 / 0.98 / 1.04 / 1.25 |
+| GPT, returns only, 2.7M (M7 scaling) | +0.0934 [+0.0876, +0.0996] | +0.0336 [+0.0262, +0.0415] | +0.0057 [+0.0031, +0.0087] | 1.9021 | 0.5279 | 0.84 / 0.86 / 0.94 / 1.06 / 1.32 |
+
+Rows 540,004; bits per return on 528,186 rows (0 < |z| < 2.98); always guessing up: sign accuracy 0.5319.
+
+{'model': 'GPT M4, returns only (0.82M)', 'delta_real': 0.0876, 'delta_shuffled': 0.0509, 'time_gain': 0.0368, 'ci95': [0.032, 0.0416]}

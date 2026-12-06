@@ -1,0 +1,25 @@
+{
+ "split": "val",
+ "started": "2026-12-06T00:23:36",
+ "commit": "9828271bdecdfe74ea590001bc474b4b26716bdb",
+ "manifest": "config/freeze_proposal.json",
+ "manifest_sha256": "48a9037462583c4ee6c9fbcbb8bdbdc3c80423be71893d22ec82da71abbbf8e1",
+ "files": {
+  "out/sp500_v256_s1337/ckpt.pt": "4d02bb7fe7e28a84ac84113155aaf55d339c1b6fde1e01a0f368a721219f95cb",
+  "out/m5_mkt_iv_earn_s1337/ckpt.pt": "59a6a0ae40d6ab935b941bfb4bf9b39a062d6094765188663edb61a694162568",
+  "out/m7_p27/ckpt.pt": "36c6d88f116e9c62545e3175366f0d0efd7c0d60cb69e46b1d4154554392b51a",
+  "out/sp500_v256_shuf0_s1337/ckpt.pt": "f7964e212c6ac503ef50b091a0a19e5af9c61bdb8ee08884dff0031d614acadb",
+  "out/m8/garch_params.json": "4d6c91904c84472f9db955ff335ae8d3d61920a84853b8f1b5a9dee769fd30b5"
+ },
+ "rerun_reason": null,
+ "finished": "2026-12-06T00:26:31",
+ "seconds": 175,
+ "timings": {
+  "GPT M4, returns only (0.82M)": 14,
+  "GPT M4 + regime T (M7b)": 14,
+  "GPT + market, implied vol, earnings (M5)": 14,
+  "GPT, returns only, 2.7M (M7 scaling)": 30,
+  "baselines": 81
+ },
+ "baseline_series_on_pooled": 188
+}
